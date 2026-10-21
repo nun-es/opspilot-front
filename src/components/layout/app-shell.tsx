@@ -9,8 +9,9 @@ export function AppShell() {
   const [mobileOpen, setMobileOpen] = useState(false);
 
   return (
-    <div className="min-h-screen bg-slate-50">
-      <aside className="fixed inset-y-0 left-0 z-40 hidden w-[260px] lg:block"><Sidebar /></aside>
+    <div className="app-canvas min-h-screen">
+      <a href="#app-content" className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-[100] focus:rounded-lg focus:bg-card focus:p-3">Pular para o conteúdo</a>
+      <aside className="fixed inset-y-0 left-0 z-40 hidden w-[264px] lg:block"><Sidebar /></aside>
       <Sheet open={mobileOpen} onOpenChange={setMobileOpen}>
         <SheetContent className="border-0 p-0">
           <SheetTitle className="sr-only">Navegação do OpsPilot</SheetTitle>
@@ -18,9 +19,9 @@ export function AppShell() {
           <Sidebar onNavigate={() => setMobileOpen(false)} />
         </SheetContent>
       </Sheet>
-      <div className="lg:pl-[260px]">
+      <div className="lg:pl-[264px]">
         <AppHeader onOpenMenu={() => setMobileOpen(true)} />
-        <main className="p-4 sm:p-6 lg:p-8"><Outlet /></main>
+        <main id="app-content" className="app-main min-w-0 px-4 py-6 sm:px-6 sm:py-8 xl:px-10 xl:py-10"><Outlet /></main>
       </div>
     </div>
   );

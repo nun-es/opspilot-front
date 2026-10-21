@@ -43,7 +43,7 @@ describe("DashboardPage", () => {
 
   it("renders overview, trends, SLA and team performance using API values", () => {
     renderPage();
-    expect(screen.getByText("Dashboard gerencial")).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "Dashboard" })).toBeInTheDocument();
     expect(screen.getByText("Total de tickets")).toBeInTheDocument();
     expect(screen.getByText("Evolução dos tickets")).toBeInTheDocument();
     expect(screen.getByText("Cumprimento de SLA")).toBeInTheDocument();

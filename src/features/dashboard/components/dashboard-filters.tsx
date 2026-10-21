@@ -40,12 +40,12 @@ export function DashboardFiltersBar({ filters, teams, teamsLoading, applying, on
   }
 
   return (
-    <Card className="overflow-hidden border-blue-100 bg-gradient-to-r from-white to-blue-50/40">
+    <Card className="overflow-hidden border-teal-100 dark:border-teal-800/60 bg-gradient-to-r from-card to-teal-50/40 dark:to-teal-950/40">
       <form onSubmit={submit} className="p-4 sm:p-5">
         <div className="flex flex-col gap-4 xl:flex-row xl:items-end">
           <div className="flex min-w-0 items-center gap-3 xl:w-56 xl:pb-1">
-            <span className="rounded-lg bg-blue-100 p-2 text-blue-700"><Filter className="h-4 w-4" /></span>
-            <div><p className="text-sm font-bold text-slate-800">Filtros gerenciais</p><p className="text-xs text-slate-500">Período inclusivo em UTC</p></div>
+            <span className="rounded-lg bg-teal-100 dark:bg-teal-900/40 p-2 text-teal-700 dark:text-teal-300"><Filter className="h-4 w-4" /></span>
+            <div><p className="text-sm font-bold text-slate-800 dark:text-slate-200">Filtros gerenciais</p><p className="text-xs text-slate-500 dark:text-slate-400">Período inclusivo em UTC</p></div>
           </div>
           <div className="grid flex-1 gap-3 sm:grid-cols-2 xl:grid-cols-4">
             <div className="space-y-1.5">
@@ -76,7 +76,7 @@ export function DashboardFiltersBar({ filters, teams, teamsLoading, applying, on
             <Button type="button" variant="outline" onClick={clear} disabled={applying} aria-label="Limpar filtros"><RotateCcw className="h-4 w-4" /><span className="sm:hidden 2xl:inline">Limpar</span></Button>
           </div>
         </div>
-        {error && <p className="mt-3 text-xs font-semibold text-red-600" role="alert">{error}</p>}
+        {error && <p className="mt-3 text-xs font-semibold text-red-600 dark:text-red-400" role="alert">{error}</p>}
       </form>
     </Card>
   );

@@ -15,7 +15,7 @@ const SheetOverlay = React.forwardRef<React.ElementRef<typeof DialogPrimitive.Ov
 SheetOverlay.displayName = DialogPrimitive.Overlay.displayName;
 
 const SheetContent = React.forwardRef<React.ElementRef<typeof DialogPrimitive.Content>, React.ComponentPropsWithoutRef<typeof DialogPrimitive.Content>>(
-  ({ className, children, ...props }, ref) => <SheetPortal><SheetOverlay /><DialogPrimitive.Content ref={ref} className={cn("fixed inset-y-0 left-0 z-50 h-full w-[280px] border-r bg-white shadow-xl data-[state=closed]:animate-out data-[state=open]:animate-in", className)} {...props}>{children}<DialogPrimitive.Close className="absolute right-3 top-3 rounded-md p-1.5 text-slate-500 transition hover:bg-slate-100"><X className="h-5 w-5" /><span className="sr-only">Fechar menu</span></DialogPrimitive.Close></DialogPrimitive.Content></SheetPortal>,
+  ({ className, children, ...props }, ref) => <SheetPortal><SheetOverlay /><DialogPrimitive.Content ref={ref} className={cn("fixed inset-y-0 left-0 z-50 h-full w-[280px] border-r bg-card shadow-xl data-[state=closed]:animate-out data-[state=open]:animate-in", className)} {...props}>{children}<DialogPrimitive.Close className="absolute right-3 top-3 rounded-md p-1.5 text-slate-500 dark:text-slate-400 transition hover:bg-slate-100 dark:hover:bg-slate-800"><X className="h-5 w-5" /><span className="sr-only">Fechar menu</span></DialogPrimitive.Close></DialogPrimitive.Content></SheetPortal>,
 );
 SheetContent.displayName = DialogPrimitive.Content.displayName;
 

@@ -3,6 +3,7 @@ import { useState, type PropsWithChildren } from "react";
 
 import { AuthProvider } from "@/features/auth/auth-context";
 import { ToastProvider } from "@/components/ui/toast";
+import { ThemeProvider } from "@/app/theme-context";
 
 export function AppProviders({ children }: PropsWithChildren) {
   const [queryClient] = useState(() => new QueryClient({
@@ -12,5 +13,5 @@ export function AppProviders({ children }: PropsWithChildren) {
     },
   }));
 
-  return <QueryClientProvider client={queryClient}><AuthProvider><ToastProvider>{children}</ToastProvider></AuthProvider></QueryClientProvider>;
+  return <ThemeProvider><QueryClientProvider client={queryClient}><AuthProvider><ToastProvider>{children}</ToastProvider></AuthProvider></QueryClientProvider></ThemeProvider>;
 }

@@ -3,12 +3,14 @@ import userEvent from "@testing-library/user-event";
 import { MemoryRouter, Route, Routes } from "react-router-dom";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
+import { ThemeProvider } from "@/app/theme-context";
+
 const activate = vi.hoisted(() => vi.fn());
 vi.mock("@/features/auth/api/auth-api", () => ({ activateAccount: activate }));
 
 import { ActivateAccountPage, getActivationErrorMessage } from "@/features/auth/pages/activate-account-page";
 
-function renderPage(entry = "/activate?token=secure-invitation-token") { return render(<MemoryRouter initialEntries={[entry]}><Routes><Route path="/activate" element={<ActivateAccountPage />} /><Route path="/login" element={<div>Login após ativação</div>} /></Routes></MemoryRouter>); }
+function renderPage(entry = "/activate?token=secure-invitation-token") { return render(<ThemeProvider><MemoryRouter initialEntries={[entry]}><Routes><Route path="/activate" element={<ActivateAccountPage />} /><Route path="/login" element={<div>Login após ativação</div>} /></Routes></MemoryRouter></ThemeProvider>); }
 
 describe("ActivateAccountPage", () => {
   beforeEach(() => activate.mockReset());

@@ -44,9 +44,9 @@ export function DashboardPage() {
 
   return (
     <div className="mx-auto max-w-[1540px] space-y-6 animate-fade-up">
-      <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-end">
-        <div><p className="text-xs font-bold uppercase tracking-[0.16em] text-blue-600">Inteligência operacional</p><h2 className="mt-2 text-2xl font-extrabold tracking-tight text-slate-950 sm:text-3xl">Dashboard gerencial</h2><p className="mt-2 max-w-2xl text-sm leading-6 text-slate-500">Acompanhe volume, risco operacional e cumprimento dos acordos de nível de serviço.</p></div>
-        <p className="rounded-full border bg-white px-3 py-1.5 text-xs font-semibold text-slate-500">{period}</p>
+      <div className="page-heading">
+        <div><p className="page-eyebrow">Indicadores</p><h2 className="page-title">Dashboard</h2><p className="page-description">Volume de tickets, prazos e atendimento por equipe no período selecionado.</p></div>
+        <p className="rounded-xl border bg-card px-3 py-2 text-xs font-semibold text-muted-foreground">{period}</p>
       </div>
 
       <DashboardFiltersBar filters={filters} teams={teams.data || []} teamsLoading={teams.isPending} applying={fetching} onApply={apply} />

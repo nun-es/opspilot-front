@@ -3,7 +3,14 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="theme-color" content="#0b1220" />
+    <meta name="theme-color" content="#102026" />
+    <script>
+      try {
+        if (localStorage.getItem("opspilot-theme") !== "light") document.documentElement.classList.add("dark");
+      } catch {
+        document.documentElement.classList.add("dark");
+      }
+    </script>
     <meta name="description" content="OpsPilot — gestão inteligente de operações e suporte técnico." />
     <title>OpsPilot</title>
   </head>

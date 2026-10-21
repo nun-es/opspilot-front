@@ -1,6 +1,7 @@
-import { Building2, ChevronDown, LogOut, Menu, UserRound } from "lucide-react";
-import { useLocation } from "react-router-dom";
+import { Building2, ChevronDown, LogOut, Menu, Plus, UserRound } from "lucide-react";
+import { Link, useLocation } from "react-router-dom";
 
+import { ThemeToggle } from "@/components/layout/theme-toggle";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
@@ -9,48 +10,69 @@ import { initials } from "@/lib/utils";
 
 interface AppHeaderProps { onOpenMenu: () => void }
 
+function pageContext(pathname: string) {
+  if (pathname === "/tickets/new") return { section: "Tickets", title: "Novo ticket" };
+  if (pathname.startsWith("/tickets/")) return { section: "Tickets", title: "Detalhes do ticket" };
+  if (pathname === "/tickets") return { section: "Operação", title: "Tickets" };
+  if (pathname === "/sla-alerts") return { section: "Operação", title: "Alertas de SLA" };
+  if (pathname === "/dashboard") return { section: "Operação", title: "Dashboard" };
+  if (pathname.startsWith("/teams/")) return { section: "Administração", title: "Detalhes da equipe" };
+  if (pathname === "/teams") return { section: "Administração", title: "Equipes" };
+  if (pathname === "/services") return { section: "Administração", title: "Serviços" };
+  if (pathname === "/sla-policies") return { section: "Administração", title: "Políticas de SLA" };
+  if (pathname === "/users") return { section: "Administração", title: "Usuários" };
+  return { section: "Seu espaço", title: "Visão geral" };
+}
+
 export function AppHeader({ onOpenMenu }: AppHeaderProps) {
   const { user, logout } = useAuth();
-  const location = useLocation();
+  const { pathname } = useLocation();
   if (!user) return null;
-
-  const title = location.pathname === "/tickets/new" ? "Novo ticket" : location.pathname.startsWith("/tickets/") ? "Detalhes do ticket" : location.pathname === "/tickets" ? "Tickets" : location.pathname === "/sla-alerts" ? "Alertas de SLA" : location.pathname === "/dashboard" ? "Dashboard gerencial" : location.pathname.startsWith("/teams/") ? "Detalhes da equipe" : location.pathname === "/teams" ? "Equipes" : location.pathname === "/services" ? "Serviços gerenciados" : location.pathname === "/sla-policies" ? "Políticas de SLA" : location.pathname === "/users" ? "Usuários" : "Visão geral";
+  const page = pageContext(pathname);
 
   return (
-    <header className="sticky top-0 z-30 flex h-[76px] items-center justify-between border-b bg-white/90 px-4 backdrop-blur-md sm:px-6 lg:px-8">
-      <div className="flex items-center gap-3">
+    <header className="sticky top-0 z-30 flex h-20 items-center justify-between gap-3 border-b border-border/70 bg-card/90 px-4 backdrop-blur-xl sm:px-6 xl:px-10">
+      <div className="flex min-w-0 items-center gap-2 sm:gap-4">
         <Button variant="ghost" size="icon" className="lg:hidden" onClick={onOpenMenu} aria-label="Abrir navegação">
           <Menu className="h-5 w-5" />
         </Button>
-        <div>
-          <p className="text-xs font-medium text-slate-400">Área de trabalho</p>
-          <h1 className="text-base font-bold text-slate-900 sm:text-lg">{title}</h1>
+        <div className="min-w-0">
+          <p className="hidden text-[11px] font-medium text-muted-foreground sm:block">{page.section} <span className="px-1.5 text-border">/</span> OpsPilot</p>
+          <h1 className="truncate text-sm font-extrabold tracking-tight text-foreground sm:mt-0.5 sm:text-base">{page.title}</h1>
         </div>
       </div>
 
-      <DropdownMenu>
-        <DropdownMenuTrigger asChild>
-          <button className="flex items-center gap-2 rounded-lg p-1.5 text-left transition-colors hover:bg-slate-100 sm:gap-3" aria-label="Abrir menu do perfil">
-            <Avatar><AvatarFallback>{initials(user.name)}</AvatarFallback></Avatar>
-            <span className="hidden min-w-0 sm:block">
-              <span className="block max-w-40 truncate text-sm font-semibold text-slate-800">{user.name}</span>
-              <span className="block max-w-40 truncate text-xs text-slate-400">{user.tenant.name}</span>
-            </span>
-            <ChevronDown className="hidden h-4 w-4 text-slate-400 sm:block" />
-          </button>
-        </DropdownMenuTrigger>
-        <DropdownMenuContent align="end" className="w-64">
-          <DropdownMenuLabel className="py-2 font-normal">
-            <span className="block truncate text-sm font-semibold text-slate-800">{user.name}</span>
-            <span className="mt-0.5 block truncate text-xs font-normal text-slate-500">{user.email}</span>
-          </DropdownMenuLabel>
-          <DropdownMenuSeparator />
-          <DropdownMenuItem disabled><UserRound className="h-4 w-4" /> Perfil <span className="ml-auto text-[10px] uppercase text-slate-400">Em breve</span></DropdownMenuItem>
-          <DropdownMenuItem disabled><Building2 className="h-4 w-4" /> {user.tenant.name}</DropdownMenuItem>
-          <DropdownMenuSeparator />
-          <DropdownMenuItem onSelect={logout} className="text-red-600 focus:bg-red-50 focus:text-red-700"><LogOut className="h-4 w-4" /> Sair</DropdownMenuItem>
-        </DropdownMenuContent>
-      </DropdownMenu>
+      <div className="flex shrink-0 items-center gap-1.5 sm:gap-3">
+        {pathname !== "/tickets" && pathname !== "/tickets/new" && <>
+          <Button asChild size="sm" className="hidden sm:inline-flex"><Link to="/tickets/new"><Plus className="h-4 w-4" /> Novo ticket</Link></Button>
+          <Button asChild size="icon" className="sm:hidden" aria-label="Novo ticket"><Link to="/tickets/new"><Plus className="h-4 w-4" /></Link></Button>
+        </>}
+        {pathname !== "/tickets" && pathname !== "/tickets/new" && <span className="mx-1 hidden h-6 w-px bg-border sm:block" />}
+        <ThemeToggle />
+        <DropdownMenu>
+          <DropdownMenuTrigger asChild>
+            <button className="flex items-center gap-2 rounded-xl p-1.5 text-left transition-colors hover:bg-accent sm:gap-3" aria-label="Abrir menu do perfil">
+              <Avatar><AvatarFallback>{initials(user.name)}</AvatarFallback></Avatar>
+              <span className="hidden min-w-0 md:block">
+                <span className="block max-w-36 truncate text-xs font-bold text-foreground">{user.name}</span>
+                <span className="block max-w-36 truncate text-[11px] text-muted-foreground">{user.tenant.name}</span>
+              </span>
+              <ChevronDown className="hidden h-4 w-4 text-muted-foreground md:block" />
+            </button>
+          </DropdownMenuTrigger>
+          <DropdownMenuContent align="end" className="w-64">
+            <DropdownMenuLabel className="py-2 font-normal">
+              <span className="block truncate text-sm font-semibold text-foreground">{user.name}</span>
+              <span className="mt-0.5 block truncate text-xs font-normal text-muted-foreground">{user.email}</span>
+            </DropdownMenuLabel>
+            <DropdownMenuSeparator />
+            <DropdownMenuItem disabled><UserRound className="h-4 w-4" /> Perfil <span className="ml-auto text-[10px] uppercase text-muted-foreground">Em breve</span></DropdownMenuItem>
+            <DropdownMenuItem disabled><Building2 className="h-4 w-4" /> {user.tenant.name}</DropdownMenuItem>
+            <DropdownMenuSeparator />
+            <DropdownMenuItem onSelect={logout} className="text-red-600 dark:text-red-400 focus:bg-red-50 dark:focus:bg-red-950/40 focus:text-red-700 dark:focus:text-red-300"><LogOut className="h-4 w-4" /> Sair</DropdownMenuItem>
+          </DropdownMenuContent>
+        </DropdownMenu>
+      </div>
     </header>
   );
 }

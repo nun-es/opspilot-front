@@ -3,6 +3,7 @@ import userEvent from "@testing-library/user-event";
 import { MemoryRouter, Route, Routes } from "react-router-dom";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
+import { ThemeProvider } from "@/app/theme-context";
 import { getLoginErrorMessage, LoginPage } from "@/features/auth/pages/login-page";
 
 const loginMock = vi.fn();
@@ -19,7 +20,7 @@ vi.mock("@/features/auth/auth-context", () => ({
 }));
 
 function renderLogin(entry = "/login") {
-  return render(<MemoryRouter initialEntries={[entry]}><Routes><Route path="/login" element={<LoginPage />} /><Route path="/" element={<p>Área autenticada</p>} /></Routes></MemoryRouter>);
+  return render(<ThemeProvider><MemoryRouter initialEntries={[entry]}><Routes><Route path="/login" element={<LoginPage />} /><Route path="/" element={<p>Área autenticada</p>} /></Routes></MemoryRouter></ThemeProvider>);
 }
 
 describe("Login page", () => {

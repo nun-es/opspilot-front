@@ -1,4 +1,4 @@
-@import url("https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@600;700;800&display=swap");
+@import url("https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@500;600;700;800&display=swap");
 
 @import "tailwindcss";
 
@@ -27,7 +27,7 @@
   --radius-lg: var(--radius);
   --radius-md: calc(var(--radius) - 2px);
   --radius-sm: calc(var(--radius) - 4px);
-  --shadow-panel: 0 1px 2px rgba(15,23,42,.04), 0 12px 32px rgba(15,23,42,.06);
+  --shadow-panel: 0 1px 2px rgba(11,37,40,.035), 0 16px 42px rgba(11,37,40,.055);
   --animate-fade-up: fade-up .45s cubic-bezier(.22,1,.36,1) both;
 }
 
@@ -38,36 +38,63 @@
 
 @layer base {
   :root {
-    --background: 216 33% 97%;
-    --foreground: 222 47% 11%;
+    color-scheme: light;
+    --background: 180 14% 96%;
+    --foreground: 205 26% 14%;
     --card: 0 0% 100%;
-    --card-foreground: 222 47% 11%;
+    --card-foreground: 205 26% 14%;
     --popover: 0 0% 100%;
-    --popover-foreground: 222 47% 11%;
-    --primary: 217 91% 54%;
-    --primary-foreground: 210 40% 98%;
-    --secondary: 214 32% 94%;
-    --secondary-foreground: 222 47% 14%;
-    --muted: 214 32% 95%;
-    --muted-foreground: 215 16% 47%;
-    --accent: 214 100% 96%;
-    --accent-foreground: 217 91% 45%;
+    --popover-foreground: 205 26% 14%;
+    --primary: 173 82% 30%;
+    --primary-foreground: 0 0% 100%;
+    --secondary: 170 22% 91%;
+    --secondary-foreground: 174 43% 20%;
+    --muted: 180 12% 93%;
+    --muted-foreground: 207 11% 42%;
+    --accent: 169 35% 91%;
+    --accent-foreground: 174 69% 22%;
     --destructive: 0 72% 51%;
     --destructive-foreground: 210 40% 98%;
-    --border: 214 28% 90%;
-    --input: 214 28% 88%;
-    --ring: 217 91% 60%;
-    --radius: 0.75rem;
+    --border: 180 13% 86%;
+    --input: 180 13% 82%;
+    --ring: 173 82% 37%;
+    --radius: 0.875rem;
+  }
+
+  .dark {
+    color-scheme: dark;
+    --background: 202 22% 9%;
+    --foreground: 174 17% 94%;
+    --card: 201 20% 13%;
+    --card-foreground: 174 17% 94%;
+    --popover: 201 20% 16%;
+    --popover-foreground: 174 17% 94%;
+    --primary: 169 70% 45%;
+    --primary-foreground: 202 27% 9%;
+    --secondary: 195 16% 21%;
+    --secondary-foreground: 174 17% 94%;
+    --muted: 196 15% 19%;
+    --muted-foreground: 183 12% 70%;
+    --accent: 173 31% 22%;
+    --accent-foreground: 167 70% 82%;
+    --destructive: 0 79% 68%;
+    --destructive-foreground: 222 47% 9%;
+    --border: 194 15% 26%;
+    --input: 194 15% 33%;
+    --ring: 169 70% 51%;
+    --shadow-panel: 0 1px 2px rgba(0,0,0,.16), 0 12px 32px rgba(0,0,0,.18);
   }
 
   * { @apply border-border; }
 
-  html { @apply antialiased; }
+  html { @apply antialiased; scroll-behavior: smooth; }
 
   body {
     @apply m-0 min-w-[320px] bg-background text-foreground;
     font-family: "DM Sans", ui-sans-serif, system-ui, sans-serif;
   }
+
+  ::selection { background: hsl(var(--primary) / .24); color: hsl(var(--foreground)); }
 
   h1, h2, h3, h4 { font-family: "Manrope", ui-sans-serif, system-ui, sans-serif; }
 
@@ -76,4 +103,46 @@
 
 @layer utilities {
   .text-balance { text-wrap: balance; }
+}
+
+@layer components {
+  .app-canvas {
+    background-color: hsl(var(--background));
+    background-image: radial-gradient(circle at 75% -15%, hsl(var(--primary) / .075), transparent 32rem);
+  }
+
+  .page-heading {
+    @apply flex flex-col justify-between gap-4 border-b border-border/80 pb-6 sm:flex-row sm:items-end;
+  }
+
+  .page-eyebrow {
+    @apply text-[11px] font-bold uppercase tracking-[0.16em] text-primary;
+  }
+
+  .page-title {
+    @apply mt-2 text-[clamp(1.7rem,2.6vw,2.35rem)] font-extrabold leading-tight tracking-[-0.035em] text-foreground;
+  }
+
+  .page-description {
+    @apply mt-2 max-w-2xl text-sm leading-6 text-muted-foreground;
+  }
+
+  .app-main table thead tr {
+    background: hsl(var(--muted) / .56);
+  }
+
+  .app-main table thead th {
+    color: hsl(var(--muted-foreground));
+    letter-spacing: .08em;
+  }
+
+  .app-main table tbody tr {
+    transition: background-color .18s ease;
+  }
+
+  .app-main table tbody tr:hover {
+    background: hsl(var(--accent) / .34);
+  }
+
+  .app-main table tbody tr:last-child { border-bottom: 0; }
 }

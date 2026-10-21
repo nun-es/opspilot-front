@@ -38,14 +38,13 @@ export function filterAndSortTickets(tickets: Ticket[], filters: TicketFilters) 
 }
 
 export type SlaState = "not-applicable" | "on-track" | "near" | "overdue" | "met" | "missed";
-export function getSlaState(dueAt: string | null, completedAt: string | null, ticketStatus: TicketStatus, now = new Date()): SlaState {
+export function getSlaState(dueAt: string | null, warningAt: string | null, completedAt: string | null, ticketStatus: TicketStatus, now = new Date()): SlaState {
   if (!dueAt || ticketStatus === "CANCELLED") return "not-applicable";
   const due = new Date(dueAt).getTime();
   if (completedAt) return new Date(completedAt).getTime() <= due ? "met" : "missed";
   if (["RESOLVED", "CLOSED"].includes(ticketStatus)) return "not-applicable";
-  const remaining = due - now.getTime();
-  if (remaining < 0) return "overdue";
-  if (remaining <= 4 * 60 * 60 * 1000) return "near";
+  if (due < now.getTime()) return "overdue";
+  if (warningAt && new Date(warningAt).getTime() <= now.getTime()) return "near";
   return "on-track";
 }
 

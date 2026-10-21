@@ -17,6 +17,7 @@ describe("Sidebar permissions", () => {
     render(<MemoryRouter><Sidebar /></MemoryRouter>);
     expect(screen.getByText("Dashboard")).toBeInTheDocument();
     expect(screen.getByText("Usuários")).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: /Alertas de SLA/i })).toHaveAttribute("href", "/sla-alerts");
   });
 
   it("hides administrative modules from customers", () => {
@@ -25,5 +26,6 @@ describe("Sidebar permissions", () => {
     expect(screen.getByText("Tickets")).toBeInTheDocument();
     expect(screen.queryByText("Dashboard")).not.toBeInTheDocument();
     expect(screen.queryByText("Usuários")).not.toBeInTheDocument();
+    expect(screen.queryByText("Alertas de SLA")).not.toBeInTheDocument();
   });
 });

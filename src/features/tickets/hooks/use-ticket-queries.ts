@@ -1,4 +1,4 @@
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useMutation, useQueries, useQuery, useQueryClient } from "@tanstack/react-query";
 
 import * as ticketApi from "@/features/tickets/api/ticket-api";
 import type { CreateTicketPayload, Team, Ticket, TicketPriority, TicketStatus, UpdateTicketPayload } from "@/features/tickets/types/ticket";
@@ -16,6 +16,7 @@ export const ticketKeys = {
 
 export function useTickets() { return useQuery({ queryKey: ticketKeys.all, queryFn: ticketApi.listTickets }); }
 export function useTicket(ticketId: string) { return useQuery({ queryKey: ticketKeys.detail(ticketId), queryFn: () => ticketApi.getTicket(ticketId), enabled: Boolean(ticketId) }); }
+export function useTicketDetails(ticketIds: string[]) { return useQueries({ queries: ticketIds.map((ticketId) => ({ queryKey: ticketKeys.detail(ticketId), queryFn: () => ticketApi.getTicket(ticketId), staleTime: 60_000, retry: false })) }); }
 export function useManagedServices() { return useQuery({ queryKey: ticketKeys.services, queryFn: ticketApi.listManagedServices }); }
 export function useTeams(enabled = true) { return useQuery({ queryKey: ticketKeys.teams, queryFn: ticketApi.listTeams, enabled }); }
 export function useTeamMembers(teamId?: string | null, enabled = true) { return useQuery({ queryKey: ticketKeys.members(teamId || "none"), queryFn: () => ticketApi.listTeamMembers(teamId!), enabled: enabled && Boolean(teamId) }); }

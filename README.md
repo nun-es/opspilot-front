@@ -1,6 +1,6 @@
 # OpsPilot Frontend
 
-Frontend web do OpsPilot, construído com React, TypeScript e Vite. O projeto já entrega a fundação visual, autenticação JWT real, layout responsivo e o fluxo completo de gestão de tickets integrado ao backend.
+Frontend web do OpsPilot, construído com React, TypeScript e Vite. O projeto entrega autenticação JWT, gestão de tickets, análise assistida por IA/RAG e monitoramento dos alertas de SLA integrados ao backend.
 
 ## Requisitos
 
@@ -48,6 +48,8 @@ src/
 │   └── ui/              # componentes shadcn/ui
 ├── features/
 │   ├── auth/            # contexto, API, schema, rota e login
+│   ├── ai-analysis/     # análise assíncrona, revisão e referências RAG
+│   ├── sla/             # alertas paginados e histórico por ticket
 │   ├── tickets/         # listagem, criação, detalhes, ações e auditoria
 │   └── workspace/       # página inicial autenticada
 ├── lib/                 # cliente HTTP, JWT, sessão e utilitários
@@ -79,6 +81,12 @@ GET /tickets/{ticketId}/history
 GET /services
 GET /teams
 GET /teams/{teamId}/members
+GET /tickets/{ticketId}/ai-analysis
+POST /tickets/{ticketId}/ai-analysis/accept
+POST /tickets/{ticketId}/ai-analysis/reject
+GET /sla-alerts
+GET /sla-alerts/{alertId}
+GET /tickets/{ticketId}/sla-alerts
 ```
 
 Todos os caminhos acima são relativos à base `/api/v1`.
@@ -87,7 +95,9 @@ Todos os caminhos acima são relativos à base `/api/v1`.
 
 - `GET /tickets` retorna uma lista sem paginação ou filtros; busca, filtros, ordenação e paginação são feitos no cliente sobre o resultado recebido.
 - Não existe endpoint para listar todos os usuários. A seleção e a resolução de nomes de responsáveis usam os membros das equipes, disponíveis apenas aos perfis autorizados pelo backend. Quando o nome não pode ser consultado, a interface mostra um rótulo amigável e nunca apresenta o UUID como nome.
-- O endpoint de comentários devolve notas internas sem filtragem por papel. A interface as oculta para `CUSTOMER`, mas a garantia de confidencialidade precisa ser aplicada também no backend.
-- A API informa os prazos de SLA, mas não um limiar de “próximo do vencimento”; a interface usa quatro horas para o aviso visual. Isso não pressupõe que um alerta de e-mail tenha sido enviado.
+- Não existe endpoint em lote para carregar os tickets referenciados pelo RAG. As consultas individuais usam as mesmas chaves de cache dos detalhes dos tickets, evitando downloads repetidos.
+- A análise é criada assincronamente pelo backend. Quando ainda não existe, a interface informa a ausência; não oferece reprocessamento porque esse endpoint não está disponível.
 
-Os módulos de IA e dashboard continuam fora desta etapa. Itens ainda não integrados permanecem desabilitados; não existem páginas ou botões decorativos.
+Os comentários internos são filtrados e bloqueados para `CUSTOMER` no backend. A situação de WARNING usa `firstResponseWarningAt` e `resolutionWarningAt`, calculados pela política real de SLA; o histórico de notificações permanece separado da situação atual do prazo.
+
+O dashboard gerencial continua fora desta etapa. Itens ainda não integrados permanecem desabilitados; não existem páginas ou botões decorativos.

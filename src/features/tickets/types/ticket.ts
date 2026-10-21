@@ -19,8 +19,10 @@ export interface Ticket {
   teamId: string | null;
   slaPolicyId: string | null;
   firstResponseDueAt: string | null;
+  firstResponseWarningAt: string | null;
   firstResponseAt: string | null;
   resolutionDueAt: string | null;
+  resolutionWarningAt: string | null;
   resolvedAt: string | null;
   resolutionDescription: string | null;
   closedAt: string | null;

@@ -27,7 +27,7 @@ export function TicketTable({ tickets, serviceNames, teamNames, assigneeNames = 
       <table className="w-full min-w-[1050px] border-collapse text-left">
         <thead><tr className="border-b bg-slate-50/80 text-[11px] font-bold uppercase tracking-wider text-slate-400"><th className="px-5 py-3.5">Ticket</th><th className="px-4 py-3.5">Prioridade</th><th className="px-4 py-3.5">Status</th><th className="px-4 py-3.5">Serviço</th><th className="px-4 py-3.5">Equipe / responsável</th><th className="px-4 py-3.5">Criado em</th><th className="px-4 py-3.5">SLA de resolução</th><th className="w-12" /></tr></thead>
         <tbody>{tickets.map((ticket) => {
-          const sla = getSlaState(ticket.resolutionDueAt, ticket.resolvedAt, ticket.status);
+          const sla = getSlaState(ticket.resolutionDueAt, ticket.resolutionWarningAt, ticket.resolvedAt, ticket.status);
           return <tr key={ticket.id} className="group border-b last:border-0 hover:bg-blue-50/35">
             <td className="max-w-72 px-5 py-4"><Link to={`/tickets/${ticket.id}`} className="block rounded-sm"><span className="block text-[11px] font-bold tracking-wide text-blue-600">{ticketCode(ticket.id)}</span><span className="mt-1 block truncate text-sm font-semibold text-slate-800 group-hover:text-blue-700">{ticket.title}</span></Link></td>
             <td className="px-4 py-4"><TicketPriorityBadge priority={ticket.priority} /></td>
@@ -44,7 +44,7 @@ export function TicketTable({ tickets, serviceNames, teamNames, assigneeNames = 
 
     <div className="divide-y lg:hidden">{tickets.map((ticket) => <Link key={ticket.id} to={`/tickets/${ticket.id}`} className="block p-4 transition hover:bg-blue-50/40">
       <div className="flex items-start justify-between gap-3"><div className="min-w-0"><p className="text-[11px] font-bold text-blue-600">{ticketCode(ticket.id)}</p><h3 className="mt-1 truncate text-sm font-bold text-slate-800">{ticket.title}</h3></div><TicketStatusBadge status={ticket.status} /></div>
-      <div className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-2"><TicketPriorityBadge priority={ticket.priority} /><span className="text-xs text-slate-500">{serviceNames.get(ticket.managedServiceId) || "Serviço indisponível"}</span><SlaIndicator state={getSlaState(ticket.resolutionDueAt, ticket.resolvedAt, ticket.status)} compact /></div>
+      <div className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-2"><TicketPriorityBadge priority={ticket.priority} /><span className="text-xs text-slate-500">{serviceNames.get(ticket.managedServiceId) || "Serviço indisponível"}</span><SlaIndicator state={getSlaState(ticket.resolutionDueAt, ticket.resolutionWarningAt, ticket.resolvedAt, ticket.status)} compact /></div>
       <div className="mt-3 flex items-center justify-between border-t pt-3 text-xs text-slate-400"><span className="flex items-center gap-1.5"><CalendarClock className="h-3.5 w-3.5" />{formatDate(ticket.createdAt, { dateStyle: "short", timeStyle: "short" })}</span><ArrowRight className="h-4 w-4 text-blue-500" /></div>
     </Link>)}</div>
   </>;

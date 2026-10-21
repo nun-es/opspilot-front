@@ -16,7 +16,7 @@ export const navigationItems: NavigationItem[] = [
   { label: "Tickets", icon: Headphones, roles: ["ADMIN", "MANAGER", "AGENT", "CUSTOMER"], available: true, href: "/tickets" },
   { label: "Equipes", icon: UsersRound, roles: ["ADMIN", "MANAGER"], available: false },
   { label: "Serviços", icon: Wrench, roles: ["ADMIN", "MANAGER"], available: false },
-  { label: "SLAs", icon: ShieldCheck, roles: ["ADMIN", "MANAGER", "AGENT"], available: false },
+  { label: "Alertas de SLA", icon: ShieldCheck, roles: ["ADMIN", "MANAGER", "AGENT"], available: true, href: "/sla-alerts" },
   { label: "Usuários", icon: UserRoundCog, roles: ["ADMIN"], available: false },
 ];
 

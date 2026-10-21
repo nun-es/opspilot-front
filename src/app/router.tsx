@@ -10,6 +10,7 @@ const WorkspacePage = lazy(() => import("@/features/workspace/pages/workspace-pa
 const TicketListPage = lazy(() => import("@/features/tickets/pages/ticket-list-page").then((module) => ({ default: module.TicketListPage })));
 const CreateTicketPage = lazy(() => import("@/features/tickets/pages/create-ticket-page").then((module) => ({ default: module.CreateTicketPage })));
 const TicketDetailPage = lazy(() => import("@/features/tickets/pages/ticket-detail-page").then((module) => ({ default: module.TicketDetailPage })));
+const SlaAlertsPage = lazy(() => import("@/features/sla/pages/sla-alerts-page").then((module) => ({ default: module.SlaAlertsPage })));
 
 function RouteLoader() {
   return <div className="flex min-h-64 items-center justify-center" aria-live="polite"><Spinner className="h-5 w-5 text-primary" /><span className="sr-only">Carregando página</span></div>;
@@ -28,6 +29,7 @@ export const router = createBrowserRouter([
       { path: "tickets", element: suspended(<TicketListPage />) },
       { path: "tickets/new", element: suspended(<CreateTicketPage />) },
       { path: "tickets/:ticketId", element: suspended(<TicketDetailPage />) },
+      { path: "sla-alerts", element: suspended(<SlaAlertsPage />) },
     ] }],
   },
   { path: "*", element: <Navigate to="/" replace /> },

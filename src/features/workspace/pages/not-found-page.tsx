@@ -1,0 +1,11 @@
+import { ArrowLeft, Compass } from "lucide-react";
+import { Link } from "react-router-dom";
+
+import { Brand } from "@/components/brand/brand-mark";
+import { Button } from "@/components/ui/button";
+import { useAuth } from "@/features/auth/auth-context";
+
+export function NotFoundPage() {
+  const { isAuthenticated } = useAuth();
+  return <main className="flex min-h-screen items-center justify-center bg-slate-50 px-6"><div className="w-full max-w-lg rounded-2xl border bg-white p-8 text-center shadow-panel sm:p-12"><div className="flex justify-center"><Brand /></div><span className="mx-auto mt-10 flex h-14 w-14 items-center justify-center rounded-2xl bg-blue-50 text-blue-600"><Compass className="h-7 w-7" /></span><p className="mt-6 text-xs font-bold uppercase tracking-[0.2em] text-blue-600">Erro 404</p><h1 className="mt-2 text-3xl font-extrabold text-slate-950">Página não encontrada</h1><p className="mt-3 text-sm leading-6 text-slate-500">O endereço informado não corresponde a uma página disponível no OpsPilot.</p><Button asChild className="mt-7"><Link to={isAuthenticated ? "/tickets" : "/login"}><ArrowLeft className="h-4 w-4" /> {isAuthenticated ? "Voltar aos tickets" : "Voltar ao login"}</Link></Button></div></main>;
+}

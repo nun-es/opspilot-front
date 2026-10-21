@@ -1,6 +1,6 @@
 # OpsPilot Frontend
 
-Frontend web do OpsPilot, construído com React, TypeScript e Vite. O projeto entrega autenticação JWT, gestão de tickets, análise assistida por IA/RAG, monitoramento dos alertas de SLA e dashboard gerencial integrados ao backend.
+Frontend web do OpsPilot, construído com React, TypeScript e Vite. O projeto entrega autenticação JWT, gestão de tickets, análise assistida por IA/RAG, monitoramento de SLA, dashboard gerencial e administração do workspace integrados ao backend.
 
 ## Requisitos
 
@@ -48,6 +48,7 @@ src/
 │   └── ui/              # componentes shadcn/ui
 ├── features/
 │   ├── auth/            # contexto, API, schema, rota e login
+│   ├── admin/           # equipes, serviços, SLA e convites de usuários
 │   ├── ai-analysis/     # análise assíncrona, revisão e referências RAG
 │   ├── dashboard/       # indicadores, tendências, SLA, equipes e filtros
 │   ├── sla/             # alertas paginados e histórico por ticket
@@ -95,6 +96,16 @@ GET /dashboard/trends
 ```
 
 Todos os caminhos acima são relativos à base `/api/v1`.
+
+## Administração
+
+- `/teams` e `/teams/:teamId`: cadastro de equipes e gerenciamento de membros para `ADMIN` e `MANAGER`.
+- `/services`: cadastro, edição e situação dos serviços gerenciados.
+- `/sla-policies`: políticas por serviço e prioridade, com prazos preservados em minutos no contrato.
+- `/users`: consulta e convite de usuários, exclusiva para `ADMIN`.
+- `/activate?token=...`: ativação pública da conta convidada e definição da senha.
+
+O endpoint adicional `GET /users` retorna somente dados não sensíveis do tenant autenticado e é usado pelo seletor completo de membros para administradores.
 
 ## Limitações conhecidas do contrato atual
 

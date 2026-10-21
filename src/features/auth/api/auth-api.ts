@@ -10,3 +10,7 @@ export async function getMe() {
   const { data } = await apiClient.get<MeResponse>("/auth/me");
   return data;
 }
+
+export async function activateAccount(token: string, password: string) {
+  await apiClient.post("/auth/activate", { token, password });
+}

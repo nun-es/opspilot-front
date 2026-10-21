@@ -2,7 +2,7 @@ import { useState } from "react";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Activity, ArrowRight, Eye, EyeOff, LockKeyhole, ShieldCheck } from "lucide-react";
 import { useForm } from "react-hook-form";
-import { Navigate, useLocation, useNavigate } from "react-router-dom";
+import { Navigate, useLocation, useNavigate, useSearchParams } from "react-router-dom";
 
 import { Brand } from "@/components/brand/brand-mark";
 import { Button } from "@/components/ui/button";
@@ -28,6 +28,7 @@ export function LoginPage() {
   const { login, isAuthenticated, isRestoring } = useAuth();
   const navigate = useNavigate();
   const location = useLocation();
+  const [searchParams] = useSearchParams();
   const {
     register,
     handleSubmit,
@@ -54,7 +55,7 @@ export function LoginPage() {
       <section className="relative hidden overflow-hidden bg-[#0b1220] p-12 text-white lg:flex lg:flex-col xl:p-16">
         <div className="absolute inset-0 opacity-40 [background-image:radial-gradient(circle_at_20%_20%,rgba(37,99,235,.42),transparent_34%),radial-gradient(circle_at_80%_76%,rgba(14,165,233,.18),transparent_30%)]" />
         <div className="absolute inset-0 opacity-[0.055] [background-image:linear-gradient(rgba(255,255,255,.8)_1px,transparent_1px),linear-gradient(90deg,rgba(255,255,255,.8)_1px,transparent_1px)] [background-size:48px_48px]" />
-        <div className="relative z-10"><Brand /></div>
+        <div className="relative z-10"><Brand inverted /></div>
 
         <div className="relative z-10 my-auto max-w-xl animate-fade-up">
           <div className="mb-7 inline-flex items-center gap-2 rounded-full border border-blue-400/20 bg-blue-400/10 px-3 py-1.5 text-xs font-semibold text-blue-200">
@@ -94,6 +95,7 @@ export function LoginPage() {
           </div>
 
           <form className="space-y-5" onSubmit={(event) => void submitForm(event).catch(showLoginError)} noValidate>
+            {searchParams.get("activated") === "1" && <div role="status" className="rounded-lg border border-emerald-200 bg-emerald-50 px-3.5 py-3 text-sm leading-5 text-emerald-700">Conta ativada com sucesso. Você já pode entrar.</div>}
             <div className="space-y-2">
               <Label htmlFor="email">E-mail</Label>
               <Input id="email" type="email" autoComplete="email" autoFocus placeholder="voce@empresa.com" aria-invalid={Boolean(errors.email)} aria-describedby={errors.email ? "email-error" : undefined} {...register("email")} />

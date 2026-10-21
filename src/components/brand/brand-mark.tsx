@@ -10,13 +10,13 @@ export function BrandMark({ className }: { className?: string }) {
   );
 }
 
-export function Brand({ compact = false }: { compact?: boolean }) {
+export function Brand({ compact = false, inverted = false }: { compact?: boolean; inverted?: boolean }) {
   return (
     <div className="flex items-center gap-3">
       <BrandMark />
       {!compact && (
         <div>
-          <p className="font-['Manrope'] text-lg font-extrabold leading-none tracking-tight text-slate-950">OpsPilot</p>
+          <p className={cn("font-['Manrope'] text-lg font-extrabold leading-none tracking-tight", inverted ? "text-white" : "text-slate-950")}>OpsPilot</p>
           <p className="mt-1 text-[10px] font-bold uppercase tracking-[0.2em] text-slate-400">Support intelligence</p>
         </div>
       )}

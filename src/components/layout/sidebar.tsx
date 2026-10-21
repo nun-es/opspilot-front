@@ -17,7 +17,7 @@ export function Sidebar({ onNavigate }: SidebarProps) {
   return (
     <div className="flex h-full flex-col bg-[#0d1525] text-slate-300">
       <div className="flex h-[76px] items-center border-b border-white/[0.07] px-5">
-        <Brand />
+        <Brand inverted />
       </div>
 
       <nav aria-label="Navegação principal" className="flex-1 overflow-y-auto px-3 py-6">

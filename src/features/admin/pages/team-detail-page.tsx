@@ -1,0 +1,29 @@
+import { useMemo, useState } from "react";
+import { ArrowLeft, Mail, Plus, Trash2, UserRound, UsersRound } from "lucide-react";
+import { Link, Navigate, useParams } from "react-router-dom";
+
+import { Button } from "@/components/ui/button";
+import { Card } from "@/components/ui/card";
+import { Select } from "@/components/ui/select";
+import { Spinner } from "@/components/ui/spinner";
+import { useToast } from "@/components/ui/toast";
+import { AdminPageState } from "@/features/admin/components/admin-page-state";
+import { ConfirmActionDialog } from "@/features/admin/components/confirm-action-dialog";
+import { useAddTeamMember, useAdminTeam, useAdminTeamMembers, useAdminTeams, useOrganizationUsers, useRemoveTeamMember } from "@/features/admin/hooks/use-admin-queries";
+import { useAuth } from "@/features/auth/auth-context";
+import { useAllTeamMembers } from "@/features/tickets/hooks/use-ticket-queries";
+import type { TeamMember } from "@/features/tickets/types/ticket";
+import { getErrorMessage } from "@/lib/api-client";
+
+export function TeamDetailPage() {
+  const { teamId = "" } = useParams(); const { hasAnyRole } = useAuth(); const allowed = hasAnyRole("ADMIN", "MANAGER"); const isAdmin = hasAnyRole("ADMIN");
+  const team = useAdminTeam(teamId, allowed); const members = useAdminTeamMembers(teamId, allowed); const teams = useAdminTeams(allowed); const users = useOrganizationUsers(allowed && isAdmin); const knownMembers = useAllTeamMembers(teams.data || [], allowed && !isAdmin);
+  const add = useAddTeamMember(teamId); const remove = useRemoveTeamMember(teamId); const { toast } = useToast(); const [userId, setUserId] = useState(""); const [removing, setRemoving] = useState<TeamMember | null>(null);
+  const candidates = useMemo(() => {
+    const current = new Set((members.data || []).map((member) => member.userId));
+    if (isAdmin) return (users.data || []).filter((user) => !current.has(user.id)).map((user) => ({ id: user.id, name: user.name, email: user.email }));
+    return (knownMembers.data || []).filter((user) => !current.has(user.userId)).map((user) => ({ id: user.userId, name: user.userName, email: user.userEmail }));
+  }, [isAdmin, knownMembers.data, members.data, users.data]);
+  if (!allowed) return <Navigate to="/tickets" replace />;
+  return <div className="mx-auto max-w-5xl space-y-6 animate-fade-up"><Link to="/teams" className="inline-flex items-center gap-2 text-sm font-semibold text-slate-500 hover:text-blue-600"><ArrowLeft className="h-4 w-4" /> Voltar para equipes</Link><AdminPageState loading={team.isPending} error={team.error} empty={!team.data} emptyTitle="Equipe não encontrada" emptyDescription="Verifique se a equipe ainda existe." loadingLabel="Carregando equipe" onRetry={() => void team.refetch()}>{team.data && <Card className="overflow-hidden"><div className="bg-[#0d2855] p-6 text-white"><div className="flex items-center gap-3"><span className="rounded-xl bg-white/10 p-3"><UsersRound className="h-5 w-5" /></span><div><h2 className="text-xl font-extrabold">{team.data.name}</h2><p className="mt-1 text-sm text-blue-100">{team.data.description || "Sem descrição cadastrada."}</p></div></div></div></Card>}</AdminPageState><Card><div className="border-b p-5"><h3 className="text-lg font-extrabold text-slate-900">Membros da equipe</h3><p className="mt-1 text-sm text-slate-500">Inclua usuários disponíveis ou remova vínculos existentes.</p><div className="mt-4 flex flex-col gap-2 sm:flex-row"><Select aria-label="Usuário disponível" value={userId} onChange={(event) => setUserId(event.target.value)} disabled={!candidates.length || add.isPending}><option value="">{candidates.length ? "Selecione um usuário" : "Nenhum usuário elegível disponível"}</option>{candidates.map((user) => <option key={user.id} value={user.id}>{user.name} — {user.email}</option>)}</Select><Button disabled={!userId || add.isPending} onClick={() => void add.mutateAsync(userId).then(() => { toast({ title: "Membro adicionado" }); setUserId(""); }).catch(() => undefined)}>{add.isPending ? <Spinner /> : <Plus className="h-4 w-4" />} Adicionar membro</Button></div>{!isAdmin && <p className="mt-2 text-xs text-slate-400">Como gestor, o seletor mostra usuários já visíveis nas equipes existentes. Apenas administradores podem consultar a lista completa da organização.</p>}{add.error && <p role="alert" className="mt-3 text-sm text-red-600">{getErrorMessage(add.error)}</p>}</div><AdminPageState loading={members.isPending} error={members.error} empty={!members.data?.length} emptyTitle="Equipe sem membros" emptyDescription="Adicione o primeiro membro usando o seletor acima." loadingLabel="Carregando membros" onRetry={() => void members.refetch()}><div className="divide-y">{members.data?.map((member) => <div key={member.id} className="flex items-center gap-3 p-4 sm:px-5"><span className="rounded-full bg-slate-100 p-2 text-slate-500"><UserRound className="h-4 w-4" /></span><div className="min-w-0 flex-1"><p className="truncate text-sm font-bold text-slate-800">{member.userName}</p><p className="mt-0.5 flex items-center gap-1 truncate text-xs text-slate-400"><Mail className="h-3 w-3" /> {member.userEmail}</p></div><Button variant="ghost" size="icon" className="text-red-500" aria-label={`Remover ${member.userName}`} onClick={() => setRemoving(member)}><Trash2 className="h-4 w-4" /></Button></div>)}</div></AdminPageState></Card>{removing && <ConfirmActionDialog open onOpenChange={(open) => { if (!open) setRemoving(null); }} title="Remover membro?" description={`${removing.userName} deixará de fazer parte desta equipe.`} confirmLabel="Remover membro" pending={remove.isPending} error={remove.error ? getErrorMessage(remove.error) : undefined} onConfirm={() => void remove.mutateAsync(removing.userId).then(() => { toast({ title: "Membro removido" }); setRemoving(null); }).catch(() => undefined)} />}</div>;
+}

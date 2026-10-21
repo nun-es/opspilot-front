@@ -18,8 +18,8 @@ vi.mock("@/features/auth/auth-context", () => ({
   }),
 }));
 
-function renderLogin() {
-  return render(<MemoryRouter initialEntries={["/login"]}><Routes><Route path="/login" element={<LoginPage />} /><Route path="/" element={<p>Área autenticada</p>} /></Routes></MemoryRouter>);
+function renderLogin(entry = "/login") {
+  return render(<MemoryRouter initialEntries={[entry]}><Routes><Route path="/login" element={<LoginPage />} /><Route path="/" element={<p>Área autenticada</p>} /></Routes></MemoryRouter>);
 }
 
 describe("Login page", () => {
@@ -64,5 +64,10 @@ describe("Login page", () => {
     expect(await screen.findByRole("button", { name: /entrando/i })).toBeDisabled();
     finishLogin?.();
     await interaction;
+  });
+
+  it("confirms successful account activation", () => {
+    renderLogin("/login?activated=1");
+    expect(screen.getByRole("status")).toHaveTextContent("Conta ativada com sucesso");
   });
 });

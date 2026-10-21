@@ -19,6 +19,10 @@ describe("Sidebar permissions", () => {
     expect(screen.getByRole("link", { name: /Dashboard/i })).toHaveAttribute("href", "/dashboard");
     expect(screen.getByText("Usuários")).toBeInTheDocument();
     expect(screen.getByRole("link", { name: /Alertas de SLA/i })).toHaveAttribute("href", "/sla-alerts");
+    expect(screen.getByRole("link", { name: "Equipes" })).toHaveAttribute("href", "/teams");
+    expect(screen.getByRole("link", { name: "Serviços" })).toHaveAttribute("href", "/services");
+    expect(screen.getByRole("link", { name: "Políticas de SLA" })).toHaveAttribute("href", "/sla-policies");
+    expect(screen.getByRole("link", { name: "Usuários" })).toHaveAttribute("href", "/users");
   });
 
   it("hides administrative modules from customers", () => {
@@ -28,5 +32,13 @@ describe("Sidebar permissions", () => {
     expect(screen.queryByText("Dashboard")).not.toBeInTheDocument();
     expect(screen.queryByText("Usuários")).not.toBeInTheDocument();
     expect(screen.queryByText("Alertas de SLA")).not.toBeInTheDocument();
+  });
+
+  it("shows management resources but not users to managers", () => {
+    state.user = makeUser(["MANAGER"]);
+    render(<MemoryRouter><Sidebar /></MemoryRouter>);
+    expect(screen.getByRole("link", { name: "Equipes" })).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Serviços" })).toBeInTheDocument();
+    expect(screen.queryByText("Usuários")).not.toBeInTheDocument();
   });
 });

@@ -1,5 +1,5 @@
 import { lazy, Suspense, type ReactNode } from "react";
-import { createBrowserRouter, Navigate } from "react-router-dom";
+import { createBrowserRouter } from "react-router-dom";
 
 import { AppShell } from "@/components/layout/app-shell";
 import { Spinner } from "@/components/ui/spinner";
@@ -13,6 +13,13 @@ const CreateTicketPage = lazy(() => import("@/features/tickets/pages/create-tick
 const TicketDetailPage = lazy(() => import("@/features/tickets/pages/ticket-detail-page").then((module) => ({ default: module.TicketDetailPage })));
 const SlaAlertsPage = lazy(() => import("@/features/sla/pages/sla-alerts-page").then((module) => ({ default: module.SlaAlertsPage })));
 const DashboardPage = lazy(() => import("@/features/dashboard/pages/dashboard-page").then((module) => ({ default: module.DashboardPage })));
+const ActivateAccountPage = lazy(() => import("@/features/auth/pages/activate-account-page").then((module) => ({ default: module.ActivateAccountPage })));
+const TeamsPage = lazy(() => import("@/features/admin/pages/teams-page").then((module) => ({ default: module.TeamsPage })));
+const TeamDetailPage = lazy(() => import("@/features/admin/pages/team-detail-page").then((module) => ({ default: module.TeamDetailPage })));
+const ServicesPage = lazy(() => import("@/features/admin/pages/services-page").then((module) => ({ default: module.ServicesPage })));
+const SlaPoliciesPage = lazy(() => import("@/features/admin/pages/sla-policies-page").then((module) => ({ default: module.SlaPoliciesPage })));
+const UsersPage = lazy(() => import("@/features/admin/pages/users-page").then((module) => ({ default: module.UsersPage })));
+const NotFoundPage = lazy(() => import("@/features/workspace/pages/not-found-page").then((module) => ({ default: module.NotFoundPage })));
 
 function RouteLoader() {
   return <div className="flex min-h-64 items-center justify-center" aria-live="polite"><Spinner className="h-5 w-5 text-primary" /><span className="sr-only">Carregando página</span></div>;
@@ -24,6 +31,7 @@ function suspended(element: ReactNode) {
 
 export const router = createBrowserRouter([
   { path: "/login", element: suspended(<LoginPage />) },
+  { path: "/activate", element: suspended(<ActivateAccountPage />) },
   {
     element: <ProtectedRoute />,
     children: [{ element: <AppShell />, children: [
@@ -34,8 +42,15 @@ export const router = createBrowserRouter([
       { path: "sla-alerts", element: suspended(<SlaAlertsPage />) },
       { element: <RoleProtectedRoute allowedRoles={["ADMIN", "MANAGER"]} />, children: [
         { path: "dashboard", element: suspended(<DashboardPage />) },
+        { path: "teams", element: suspended(<TeamsPage />) },
+        { path: "teams/:teamId", element: suspended(<TeamDetailPage />) },
+        { path: "services", element: suspended(<ServicesPage />) },
+        { path: "sla-policies", element: suspended(<SlaPoliciesPage />) },
+      ] },
+      { element: <RoleProtectedRoute allowedRoles={["ADMIN"]} />, children: [
+        { path: "users", element: suspended(<UsersPage />) },
       ] },
     ] }],
   },
-  { path: "*", element: <Navigate to="/" replace /> },
+  { path: "*", element: suspended(<NotFoundPage />) },
 ]);

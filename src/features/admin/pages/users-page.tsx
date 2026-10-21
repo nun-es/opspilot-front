@@ -1,0 +1,25 @@
+import { useState } from "react";
+import { Mail, UserPlus, UserRound } from "lucide-react";
+import { Navigate } from "react-router-dom";
+
+import { Button } from "@/components/ui/button";
+import { Card } from "@/components/ui/card";
+import { useToast } from "@/components/ui/toast";
+import { AdminPageHeader } from "@/features/admin/components/admin-page-header";
+import { AdminPageState } from "@/features/admin/components/admin-page-state";
+import { InviteUserDialog } from "@/features/admin/components/invite-user-dialog";
+import { useInviteUser, useOrganizationUsers } from "@/features/admin/hooks/use-admin-queries";
+import { userStatusLabels } from "@/features/admin/lib/admin-utils";
+import type { InviteUserFormData } from "@/features/admin/schemas/admin-schemas";
+import { useAuth } from "@/features/auth/auth-context";
+import { formatDate } from "@/features/tickets/lib/ticket-utils";
+import { getErrorMessage } from "@/lib/api-client";
+
+const statusClass = { ACTIVE: "bg-emerald-50 text-emerald-700", INACTIVE: "bg-slate-100 text-slate-600", BLOCKED: "bg-red-50 text-red-700", INVITED: "bg-blue-50 text-blue-700" } as const;
+
+export function UsersPage() {
+  const { hasAnyRole } = useAuth(); const allowed = hasAnyRole("ADMIN"); const users = useOrganizationUsers(allowed); const invite = useInviteUser(); const { toast } = useToast(); const [open, setOpen] = useState(false);
+  if (!allowed) return <Navigate to="/tickets" replace />;
+  const submit = async (data: InviteUserFormData) => { try { await invite.mutateAsync(data); toast({ title: "Convite registrado", description: "O envio foi encaminhado para processamento. Isso não confirma a entrega do e-mail." }); return true; } catch { return false; } };
+  return <div className="mx-auto max-w-[1200px] space-y-6 animate-fade-up"><AdminPageHeader eyebrow="Administração" title="Usuários" description="Consulte os usuários da organização e envie novos convites de acesso." actions={<InviteUserDialog open={open} onOpenChange={setOpen} trigger={<Button><UserPlus className="h-4 w-4" /> Convidar usuário</Button>} pending={invite.isPending} error={invite.error ? getErrorMessage(invite.error) : undefined} onInvite={submit} />} /><AdminPageState loading={users.isPending} error={users.error} empty={!users.data?.length} emptyTitle="Nenhum usuário encontrado" emptyDescription="Convide o primeiro usuário para a organização." loadingLabel="Carregando usuários" onRetry={() => void users.refetch()}><Card className="overflow-hidden"><div className="divide-y">{users.data?.map((user) => <div key={user.id} className="flex flex-col gap-3 p-4 sm:flex-row sm:items-center sm:px-5"><span className="rounded-full bg-slate-100 p-2.5 text-slate-500"><UserRound className="h-4 w-4" /></span><div className="min-w-0 flex-1"><p className="truncate text-sm font-bold text-slate-800">{user.name}</p><p className="mt-1 flex items-center gap-1 truncate text-xs text-slate-400"><Mail className="h-3 w-3" /> {user.email}</p></div><div className="flex items-center justify-between gap-4 sm:justify-end"><span className={`rounded-full px-2.5 py-1 text-xs font-bold ${statusClass[user.status]}`}>{userStatusLabels[user.status]}</span><span className="text-xs text-slate-400">Desde {formatDate(user.createdAt, { dateStyle: "medium" })}</span></div></div>)}</div></Card></AdminPageState></div>;
+}

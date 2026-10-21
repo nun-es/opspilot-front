@@ -7,6 +7,9 @@ import { ProtectedRoute } from "@/features/auth/components/protected-route";
 
 const LoginPage = lazy(() => import("@/features/auth/pages/login-page").then((module) => ({ default: module.LoginPage })));
 const WorkspacePage = lazy(() => import("@/features/workspace/pages/workspace-page").then((module) => ({ default: module.WorkspacePage })));
+const TicketListPage = lazy(() => import("@/features/tickets/pages/ticket-list-page").then((module) => ({ default: module.TicketListPage })));
+const CreateTicketPage = lazy(() => import("@/features/tickets/pages/create-ticket-page").then((module) => ({ default: module.CreateTicketPage })));
+const TicketDetailPage = lazy(() => import("@/features/tickets/pages/ticket-detail-page").then((module) => ({ default: module.TicketDetailPage })));
 
 function RouteLoader() {
   return <div className="flex min-h-64 items-center justify-center" aria-live="polite"><Spinner className="h-5 w-5 text-primary" /><span className="sr-only">Carregando página</span></div>;
@@ -20,7 +23,12 @@ export const router = createBrowserRouter([
   { path: "/login", element: suspended(<LoginPage />) },
   {
     element: <ProtectedRoute />,
-    children: [{ element: <AppShell />, children: [{ index: true, element: suspended(<WorkspacePage />) }] }],
+    children: [{ element: <AppShell />, children: [
+      { index: true, element: suspended(<WorkspacePage />) },
+      { path: "tickets", element: suspended(<TicketListPage />) },
+      { path: "tickets/new", element: suspended(<CreateTicketPage />) },
+      { path: "tickets/:ticketId", element: suspended(<TicketDetailPage />) },
+    ] }],
   },
   { path: "*", element: <Navigate to="/" replace /> },
 ]);

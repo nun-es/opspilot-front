@@ -2,6 +2,7 @@ import type { AuthUser, Role } from "@/types/auth";
 
 export function makeUser(roles: Role[] = ["ADMIN"]): AuthUser {
   return {
+    id: "115e6213-5794-49cb-94f0-c39fba3f310e",
     name: "Ana Martins",
     email: "ana@acme.com",
     status: "ACTIVE",
@@ -18,5 +19,5 @@ export function makeUser(roles: Role[] = ["ADMIN"]): AuthUser {
 
 export function makeToken(roles: Role[] = ["ADMIN"], expiresInSeconds = 3600) {
   const encode = (value: object) => btoa(JSON.stringify(value)).replace(/=/g, "").replace(/\+/g, "-").replace(/\//g, "_");
-  return `${encode({ alg: "none" })}.${encode({ roles, exp: Math.floor(Date.now() / 1000) + expiresInSeconds })}.signature`;
+  return `${encode({ alg: "none" })}.${encode({ sub: "115e6213-5794-49cb-94f0-c39fba3f310e", roles, exp: Math.floor(Date.now() / 1000) + expiresInSeconds })}.signature`;
 }

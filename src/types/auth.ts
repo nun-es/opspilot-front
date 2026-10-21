@@ -13,11 +13,12 @@ export interface Tenant {
 export interface MeResponse {
   name: string;
   email: string;
-  status: "INVITED" | "ACTIVE" | "BLOCKED";
+  status: "INVITED" | "ACTIVE" | "INACTIVE" | "BLOCKED";
   tenant: Tenant;
 }
 
 export interface AuthUser extends MeResponse {
+  id: string;
   roles: Role[];
 }
 

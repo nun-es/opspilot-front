@@ -1,6 +1,6 @@
 # OpsPilot Frontend
 
-Frontend web do OpsPilot, construído com React, TypeScript e Vite. Esta primeira etapa entrega a fundação visual e técnica, autenticação JWT real e o layout autenticado responsivo.
+Frontend web do OpsPilot, construído com React, TypeScript e Vite. O projeto já entrega a fundação visual, autenticação JWT real, layout responsivo e o fluxo completo de gestão de tickets integrado ao backend.
 
 ## Requisitos
 
@@ -48,6 +48,7 @@ src/
 │   └── ui/              # componentes shadcn/ui
 ├── features/
 │   ├── auth/            # contexto, API, schema, rota e login
+│   ├── tickets/         # listagem, criação, detalhes, ações e auditoria
 │   └── workspace/       # página inicial autenticada
 ├── lib/                 # cliente HTTP, JWT, sessão e utilitários
 ├── styles/
@@ -55,6 +56,38 @@ src/
 └── types/
 ```
 
-## Escopo atual
+## Gestão de tickets
 
-Os módulos futuros aparecem desabilitados e identificados como “Em breve”; não existem links ou páginas decorativas. Eles serão habilitados somente quando cada fluxo real estiver integrado nas etapas seguintes.
+- `/tickets`: listagem responsiva, busca por título/identificação, filtros, ordenação e paginação client-side.
+- `/tickets/new`: criação com serviços ativos e equipe opcional, conforme as permissões disponíveis.
+- `/tickets/:ticketId`: detalhes, SLA, edição, prioridade, transições de status, atribuições, resolução, comentários e histórico.
+- As mutações atualizam os caches de lista, detalhe e histórico com TanStack Query.
+- Erros do backend seguem o contrato `ProblemDetail`; respostas `401` encerram a sessão.
+
+### Endpoints integrados
+
+```text
+GET/POST /tickets
+GET/PUT /tickets/{ticketId}
+PATCH /tickets/{ticketId}/priority
+PATCH /tickets/{ticketId}/status
+PATCH /tickets/{ticketId}/assignee
+PATCH /tickets/{ticketId}/team
+POST /tickets/{ticketId}/resolve
+GET/POST /tickets/{ticketId}/comments
+GET /tickets/{ticketId}/history
+GET /services
+GET /teams
+GET /teams/{teamId}/members
+```
+
+Todos os caminhos acima são relativos à base `/api/v1`.
+
+## Limitações conhecidas do contrato atual
+
+- `GET /tickets` retorna uma lista sem paginação ou filtros; busca, filtros, ordenação e paginação são feitos no cliente sobre o resultado recebido.
+- Não existe endpoint para listar todos os usuários. A seleção e a resolução de nomes de responsáveis usam os membros das equipes, disponíveis apenas aos perfis autorizados pelo backend. Quando o nome não pode ser consultado, a interface mostra um rótulo amigável e nunca apresenta o UUID como nome.
+- O endpoint de comentários devolve notas internas sem filtragem por papel. A interface as oculta para `CUSTOMER`, mas a garantia de confidencialidade precisa ser aplicada também no backend.
+- A API informa os prazos de SLA, mas não um limiar de “próximo do vencimento”; a interface usa quatro horas para o aviso visual. Isso não pressupõe que um alerta de e-mail tenha sido enviado.
+
+Os módulos de IA e dashboard continuam fora desta etapa. Itens ainda não integrados permanecem desabilitados; não existem páginas ou botões decorativos.

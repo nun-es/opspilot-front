@@ -13,7 +13,7 @@ export interface NavigationItem {
 
 export const navigationItems: NavigationItem[] = [
   { label: "Dashboard", icon: Gauge, roles: ["ADMIN", "MANAGER"], available: false },
-  { label: "Tickets", icon: Headphones, roles: ["ADMIN", "MANAGER", "AGENT", "CUSTOMER"], available: false },
+  { label: "Tickets", icon: Headphones, roles: ["ADMIN", "MANAGER", "AGENT", "CUSTOMER"], available: true, href: "/tickets" },
   { label: "Equipes", icon: UsersRound, roles: ["ADMIN", "MANAGER"], available: false },
   { label: "Serviços", icon: Wrench, roles: ["ADMIN", "MANAGER"], available: false },
   { label: "SLAs", icon: ShieldCheck, roles: ["ADMIN", "MANAGER", "AGENT"], available: false },

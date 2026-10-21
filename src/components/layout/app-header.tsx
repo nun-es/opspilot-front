@@ -1,4 +1,5 @@
 import { Building2, ChevronDown, LogOut, Menu, UserRound } from "lucide-react";
+import { useLocation } from "react-router-dom";
 
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
@@ -10,7 +11,10 @@ interface AppHeaderProps { onOpenMenu: () => void }
 
 export function AppHeader({ onOpenMenu }: AppHeaderProps) {
   const { user, logout } = useAuth();
+  const location = useLocation();
   if (!user) return null;
+
+  const title = location.pathname === "/tickets/new" ? "Novo ticket" : location.pathname.startsWith("/tickets/") ? "Detalhes do ticket" : location.pathname === "/tickets" ? "Tickets" : "Visão geral";
 
   return (
     <header className="sticky top-0 z-30 flex h-[76px] items-center justify-between border-b bg-white/90 px-4 backdrop-blur-md sm:px-6 lg:px-8">
@@ -20,7 +24,7 @@ export function AppHeader({ onOpenMenu }: AppHeaderProps) {
         </Button>
         <div>
           <p className="text-xs font-medium text-slate-400">Área de trabalho</p>
-          <h1 className="text-base font-bold text-slate-900 sm:text-lg">Visão geral</h1>
+          <h1 className="text-base font-bold text-slate-900 sm:text-lg">{title}</h1>
         </div>
       </div>
 

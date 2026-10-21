@@ -1,8 +1,13 @@
 import { roles, type Role } from "@/types/auth";
 
 interface JwtPayload {
+  sub?: string;
   exp?: number;
   roles?: unknown;
+}
+
+export function getTokenSubject(token: string) {
+  return decodePayload(token)?.sub || "";
 }
 
 function decodePayload(token: string): JwtPayload | null {

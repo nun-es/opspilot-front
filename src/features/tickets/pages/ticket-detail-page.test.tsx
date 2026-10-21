@@ -1,0 +1,54 @@
+import { render, screen } from "@testing-library/react";
+import { MemoryRouter, Route, Routes } from "react-router-dom";
+import { beforeEach, describe, expect, it, vi } from "vitest";
+
+import { TicketDetailPage } from "@/features/tickets/pages/ticket-detail-page";
+import { makeTicket, member, service, team } from "@/features/tickets/test/ticket-factories";
+
+const state = vi.hoisted(() => ({ role: "MANAGER", ticket: vi.fn() }));
+
+vi.mock("@/features/auth/auth-context", () => ({
+  useAuth: () => ({
+    user: { id: "requester-id", name: "Ana Souza", roles: [state.role] },
+    hasAnyRole: (...roles: string[]) => roles.includes(state.role),
+  }),
+}));
+vi.mock("@/features/tickets/hooks/use-ticket-queries", () => ({
+  useTicket: state.ticket,
+  useManagedServices: () => ({ data: [service] }),
+  useTeams: () => ({ data: [team] }),
+  useTeamMembers: () => ({ data: [member] }),
+}));
+vi.mock("@/features/tickets/components/ticket-actions", () => ({ TicketActions: () => <div>Ações operacionais</div> }));
+vi.mock("@/features/tickets/components/ticket-comments", () => ({ TicketComments: () => <div>Comentários carregados</div> }));
+vi.mock("@/features/tickets/components/ticket-history-timeline", () => ({ TicketHistoryTimeline: () => <div>Histórico carregado</div> }));
+
+function renderPage() {
+  return render(<MemoryRouter initialEntries={["/tickets/ticket-1"]}><Routes><Route path="/tickets/:ticketId" element={<TicketDetailPage />} /></Routes></MemoryRouter>);
+}
+
+describe("TicketDetailPage", () => {
+  beforeEach(() => {
+    state.role = "MANAGER";
+    state.ticket.mockReturnValue({ data: makeTicket({ requesterId: "requester-id", resolutionDescription: "Cache invalidado e serviço normalizado." }), isLoading: false, isError: false });
+  });
+
+  it("renders related names, SLA area and resolution without leaking UUID labels", () => {
+    renderPage();
+    expect(screen.getByRole("heading", { name: "Falha ao processar pagamento" })).toBeInTheDocument();
+    expect(screen.getByText("API de Pagamentos")).toBeInTheDocument();
+    expect(screen.getByText("Plataforma")).toBeInTheDocument();
+    expect(screen.getByText("Bruno Lima")).toBeInTheDocument();
+    expect(screen.getByText("Ana Souza")).toBeInTheDocument();
+    expect(screen.getByText("Cache invalidado e serviço normalizado.")).toBeInTheDocument();
+    expect(screen.getByText("Ações operacionais")).toBeInTheDocument();
+    expect(screen.queryByText(member.userId)).not.toBeInTheDocument();
+  });
+
+  it("limits customers to tracking and comments", () => {
+    state.role = "CUSTOMER";
+    renderPage();
+    expect(screen.getByText(/alterações operacionais são realizadas pela equipe de suporte/i)).toBeInTheDocument();
+    expect(screen.queryByText("Ações operacionais")).not.toBeInTheDocument();
+  });
+});

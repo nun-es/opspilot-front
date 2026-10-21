@@ -11,7 +11,7 @@ import {
 
 import { authToken } from "@/lib/auth-token";
 import { onUnauthorized } from "@/lib/api-client";
-import { getTokenRoles, isTokenExpired } from "@/lib/jwt";
+import { getTokenRoles, getTokenSubject, isTokenExpired } from "@/lib/jwt";
 import type { AuthUser, LoginRequest, Role } from "@/types/auth";
 import { getMe, login as loginRequest } from "@/features/auth/api/auth-api";
 
@@ -54,7 +54,7 @@ export function AuthProvider({ children }: PropsWithChildren) {
 
       try {
         const profile = await getMe();
-        setUser({ ...profile, roles: getTokenRoles(token) });
+        setUser({ ...profile, id: getTokenSubject(token), roles: getTokenRoles(token) });
       } catch {
         authToken.clear();
       } finally {
@@ -70,7 +70,7 @@ export function AuthProvider({ children }: PropsWithChildren) {
     authToken.set(token);
     try {
       const profile = await getMe();
-      setUser({ ...profile, roles: getTokenRoles(token) });
+      setUser({ ...profile, id: getTokenSubject(token), roles: getTokenRoles(token) });
     } catch (error) {
       authToken.clear();
       throw error;

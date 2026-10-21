@@ -14,7 +14,7 @@ export function AppHeader({ onOpenMenu }: AppHeaderProps) {
   const location = useLocation();
   if (!user) return null;
 
-  const title = location.pathname === "/tickets/new" ? "Novo ticket" : location.pathname.startsWith("/tickets/") ? "Detalhes do ticket" : location.pathname === "/tickets" ? "Tickets" : location.pathname === "/sla-alerts" ? "Alertas de SLA" : "Visão geral";
+  const title = location.pathname === "/tickets/new" ? "Novo ticket" : location.pathname.startsWith("/tickets/") ? "Detalhes do ticket" : location.pathname === "/tickets" ? "Tickets" : location.pathname === "/sla-alerts" ? "Alertas de SLA" : location.pathname === "/dashboard" ? "Dashboard gerencial" : "Visão geral";
 
   return (
     <header className="sticky top-0 z-30 flex h-[76px] items-center justify-between border-b bg-white/90 px-4 backdrop-blur-md sm:px-6 lg:px-8">

@@ -4,6 +4,7 @@ import { createBrowserRouter, Navigate } from "react-router-dom";
 import { AppShell } from "@/components/layout/app-shell";
 import { Spinner } from "@/components/ui/spinner";
 import { ProtectedRoute } from "@/features/auth/components/protected-route";
+import { RoleProtectedRoute } from "@/features/auth/components/role-protected-route";
 
 const LoginPage = lazy(() => import("@/features/auth/pages/login-page").then((module) => ({ default: module.LoginPage })));
 const WorkspacePage = lazy(() => import("@/features/workspace/pages/workspace-page").then((module) => ({ default: module.WorkspacePage })));
@@ -11,6 +12,7 @@ const TicketListPage = lazy(() => import("@/features/tickets/pages/ticket-list-p
 const CreateTicketPage = lazy(() => import("@/features/tickets/pages/create-ticket-page").then((module) => ({ default: module.CreateTicketPage })));
 const TicketDetailPage = lazy(() => import("@/features/tickets/pages/ticket-detail-page").then((module) => ({ default: module.TicketDetailPage })));
 const SlaAlertsPage = lazy(() => import("@/features/sla/pages/sla-alerts-page").then((module) => ({ default: module.SlaAlertsPage })));
+const DashboardPage = lazy(() => import("@/features/dashboard/pages/dashboard-page").then((module) => ({ default: module.DashboardPage })));
 
 function RouteLoader() {
   return <div className="flex min-h-64 items-center justify-center" aria-live="polite"><Spinner className="h-5 w-5 text-primary" /><span className="sr-only">Carregando página</span></div>;
@@ -30,6 +32,9 @@ export const router = createBrowserRouter([
       { path: "tickets/new", element: suspended(<CreateTicketPage />) },
       { path: "tickets/:ticketId", element: suspended(<TicketDetailPage />) },
       { path: "sla-alerts", element: suspended(<SlaAlertsPage />) },
+      { element: <RoleProtectedRoute allowedRoles={["ADMIN", "MANAGER"]} />, children: [
+        { path: "dashboard", element: suspended(<DashboardPage />) },
+      ] },
     ] }],
   },
   { path: "*", element: <Navigate to="/" replace /> },

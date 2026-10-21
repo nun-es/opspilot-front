@@ -1,6 +1,6 @@
 # OpsPilot Frontend
 
-Frontend web do OpsPilot, construído com React, TypeScript e Vite. O projeto entrega autenticação JWT, gestão de tickets, análise assistida por IA/RAG e monitoramento dos alertas de SLA integrados ao backend.
+Frontend web do OpsPilot, construído com React, TypeScript e Vite. O projeto entrega autenticação JWT, gestão de tickets, análise assistida por IA/RAG, monitoramento dos alertas de SLA e dashboard gerencial integrados ao backend.
 
 ## Requisitos
 
@@ -49,6 +49,7 @@ src/
 ├── features/
 │   ├── auth/            # contexto, API, schema, rota e login
 │   ├── ai-analysis/     # análise assíncrona, revisão e referências RAG
+│   ├── dashboard/       # indicadores, tendências, SLA, equipes e filtros
 │   ├── sla/             # alertas paginados e histórico por ticket
 │   ├── tickets/         # listagem, criação, detalhes, ações e auditoria
 │   └── workspace/       # página inicial autenticada
@@ -87,6 +88,10 @@ POST /tickets/{ticketId}/ai-analysis/reject
 GET /sla-alerts
 GET /sla-alerts/{alertId}
 GET /tickets/{ticketId}/sla-alerts
+GET /dashboard/overview
+GET /dashboard/sla
+GET /dashboard/teams
+GET /dashboard/trends
 ```
 
 Todos os caminhos acima são relativos à base `/api/v1`.
@@ -100,4 +105,4 @@ Todos os caminhos acima são relativos à base `/api/v1`.
 
 Os comentários internos são filtrados e bloqueados para `CUSTOMER` no backend. A situação de WARNING usa `firstResponseWarningAt` e `resolutionWarningAt`, calculados pela política real de SLA; o histórico de notificações permanece separado da situação atual do prazo.
 
-O dashboard gerencial continua fora desta etapa. Itens ainda não integrados permanecem desabilitados; não existem páginas ou botões decorativos.
+O dashboard gerencial aceita os filtros reais `from`, `to`, `teamId` e `priority`, mantém o período na URL e restringe o acesso a `ADMIN` e `MANAGER`. Itens administrativos ainda não integrados permanecem desabilitados; não existem páginas ou botões decorativos.

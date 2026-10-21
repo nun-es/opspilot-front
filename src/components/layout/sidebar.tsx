@@ -41,7 +41,10 @@ export function Sidebar({ onNavigate }: SidebarProps) {
             const Icon = item.icon;
             if (item.available && item.href) {
               return (
-                <NavLink key={item.label} to={item.href} onClick={onNavigate} className="flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium text-slate-400 transition-colors hover:bg-white/[0.06] hover:text-white">
+                <NavLink key={item.label} to={item.href} onClick={onNavigate} className={({ isActive }) => cn(
+                  "flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium transition-colors",
+                  isActive ? "bg-blue-600 text-white shadow-lg shadow-blue-950/30" : "text-slate-400 hover:bg-white/[0.06] hover:text-white",
+                )}>
                   <Icon className="h-[18px] w-[18px]" /> {item.label}
                 </NavLink>
               );

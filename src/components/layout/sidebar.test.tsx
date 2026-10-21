@@ -16,6 +16,7 @@ describe("Sidebar permissions", () => {
     state.user = makeUser(["ADMIN"]);
     render(<MemoryRouter><Sidebar /></MemoryRouter>);
     expect(screen.getByText("Dashboard")).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: /Dashboard/i })).toHaveAttribute("href", "/dashboard");
     expect(screen.getByText("Usuários")).toBeInTheDocument();
     expect(screen.getByRole("link", { name: /Alertas de SLA/i })).toHaveAttribute("href", "/sla-alerts");
   });

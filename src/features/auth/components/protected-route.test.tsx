@@ -25,4 +25,10 @@ describe("ProtectedRoute", () => {
     render(<MemoryRouter initialEntries={["/tickets"]}><Routes><Route element={<ProtectedRoute />}><Route path="/tickets" element={<p>Tickets protegidos</p>} /></Route></Routes></MemoryRouter>);
     expect(screen.getByText("Tickets protegidos")).toBeInTheDocument();
   });
+
+  it("protects the profile route for unauthenticated visitors", () => {
+    authState.isAuthenticated = false;
+    render(<MemoryRouter initialEntries={["/profile"]}><Routes><Route path="/login" element={<LoginTarget />} /><Route element={<ProtectedRoute />}><Route path="/profile" element={<p>Perfil protegido</p>} /></Route></Routes></MemoryRouter>);
+    expect(screen.getByText("Login from /profile")).toBeInTheDocument();
+  });
 });

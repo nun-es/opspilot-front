@@ -14,7 +14,7 @@ import { useAuth } from "@/features/auth/auth-context";
 import { loginSchema, type LoginFormData } from "@/features/auth/schemas/login-schema";
 import { getProblemDetail, getErrorMessage } from "@/lib/api-client";
 
-interface LocationState { from?: string }
+interface LocationState { from?: string; sessionExpired?: boolean }
 
 export function getLoginErrorMessage(error: unknown) {
   const problem = getProblemDetail(error);
@@ -98,6 +98,8 @@ export function LoginPage() {
 
           <form className="space-y-5" onSubmit={(event) => void submitForm(event).catch(showLoginError)} noValidate>
             {searchParams.get("activated") === "1" && <div role="status" className="rounded-lg border border-emerald-200 dark:border-emerald-800/60 bg-emerald-50 dark:bg-emerald-950/40 px-3.5 py-3 text-sm leading-5 text-emerald-700 dark:text-emerald-300">Conta ativada com sucesso. Você já pode entrar.</div>}
+            {searchParams.get("passwordChanged") === "1" && <div role="status" className="rounded-lg border border-emerald-200 dark:border-emerald-800/60 bg-emerald-50 dark:bg-emerald-950/40 px-3.5 py-3 text-sm leading-5 text-emerald-700 dark:text-emerald-300">Senha alterada. Entre novamente com a nova senha.</div>}
+            {(location.state as LocationState | null)?.sessionExpired && <div role="alert" className="rounded-lg border border-amber-200 bg-amber-50 px-3.5 py-3 text-sm text-amber-800 dark:border-amber-900 dark:bg-amber-950/40 dark:text-amber-200">Sua sessão expirou. Entre novamente.</div>}
             <div className="space-y-2">
               <Label htmlFor="email">E-mail</Label>
               <Input id="email" type="email" autoComplete="email" autoFocus placeholder="voce@empresa.com" aria-invalid={Boolean(errors.email)} aria-describedby={errors.email ? "email-error" : undefined} {...register("email")} />

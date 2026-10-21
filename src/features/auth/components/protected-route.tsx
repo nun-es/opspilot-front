@@ -4,7 +4,7 @@ import { Spinner } from "@/components/ui/spinner";
 import { useAuth } from "@/features/auth/auth-context";
 
 export function ProtectedRoute() {
-  const { isAuthenticated, isRestoring } = useAuth();
+  const { isAuthenticated, isRestoring, sessionExpired } = useAuth();
   const location = useLocation();
 
   if (isRestoring) {
@@ -19,7 +19,7 @@ export function ProtectedRoute() {
   }
 
   if (!isAuthenticated) {
-    return <Navigate to="/login" replace state={{ from: location.pathname }} />;
+    return <Navigate to="/login" replace state={{ from: location.pathname, sessionExpired }} />;
   }
 
   return <Outlet />;

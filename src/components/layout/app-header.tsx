@@ -21,6 +21,7 @@ function pageContext(pathname: string) {
   if (pathname === "/services") return { section: "Administração", title: "Serviços" };
   if (pathname === "/sla-policies") return { section: "Administração", title: "Políticas de SLA" };
   if (pathname === "/users") return { section: "Administração", title: "Usuários" };
+  if (pathname === "/profile") return { section: "Sua conta", title: "Meu perfil" };
   return { section: "Seu espaço", title: "Visão geral" };
 }
 
@@ -66,7 +67,7 @@ export function AppHeader({ onOpenMenu }: AppHeaderProps) {
               <span className="mt-0.5 block truncate text-xs font-normal text-muted-foreground">{user.email}</span>
             </DropdownMenuLabel>
             <DropdownMenuSeparator />
-            <DropdownMenuItem disabled><UserRound className="h-4 w-4" /> Perfil <span className="ml-auto text-[10px] uppercase text-muted-foreground">Em breve</span></DropdownMenuItem>
+            <DropdownMenuItem asChild><Link to="/profile"><UserRound className="h-4 w-4" /> Meu perfil</Link></DropdownMenuItem>
             <DropdownMenuItem disabled><Building2 className="h-4 w-4" /> {user.tenant.name}</DropdownMenuItem>
             <DropdownMenuSeparator />
             <DropdownMenuItem onSelect={logout} className="text-red-600 dark:text-red-400 focus:bg-red-50 dark:focus:bg-red-950/40 focus:text-red-700 dark:focus:text-red-300"><LogOut className="h-4 w-4" /> Sair</DropdownMenuItem>

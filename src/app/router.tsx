@@ -19,6 +19,7 @@ const TeamDetailPage = lazy(() => import("@/features/admin/pages/team-detail-pag
 const ServicesPage = lazy(() => import("@/features/admin/pages/services-page").then((module) => ({ default: module.ServicesPage })));
 const SlaPoliciesPage = lazy(() => import("@/features/admin/pages/sla-policies-page").then((module) => ({ default: module.SlaPoliciesPage })));
 const UsersPage = lazy(() => import("@/features/admin/pages/users-page").then((module) => ({ default: module.UsersPage })));
+const ProfilePage = lazy(() => import("@/features/profile/pages/profile-page").then((module) => ({ default: module.ProfilePage })));
 const NotFoundPage = lazy(() => import("@/features/workspace/pages/not-found-page").then((module) => ({ default: module.NotFoundPage })));
 
 function RouteLoader() {
@@ -36,6 +37,7 @@ export const router = createBrowserRouter([
     element: <ProtectedRoute />,
     children: [{ element: <AppShell />, children: [
       { index: true, element: suspended(<WorkspacePage />) },
+      { path: "profile", element: suspended(<ProfilePage />) },
       { path: "tickets", element: suspended(<TicketListPage />) },
       { path: "tickets/new", element: suspended(<CreateTicketPage />) },
       { path: "tickets/:ticketId", element: suspended(<TicketDetailPage />) },

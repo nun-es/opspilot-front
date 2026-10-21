@@ -1,0 +1,11 @@
+{
+	"folders": [
+		{
+			"path": "."
+		},
+		{
+			"path": "../opspilot-api"
+		}
+	],
+	"settings": {}
+}

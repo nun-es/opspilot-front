@@ -1,4 +1,4 @@
-import { Building2, ChevronDown, LogOut, Menu, Plus, UserRound } from "lucide-react";
+import { Building2, ChevronDown, LogOut, Menu, Plus, Settings2, UserRound } from "lucide-react";
 import { Link, useLocation } from "react-router-dom";
 
 import { ThemeToggle } from "@/components/layout/theme-toggle";
@@ -22,6 +22,8 @@ function pageContext(pathname: string) {
   if (pathname === "/sla-policies") return { section: "Administração", title: "Políticas de SLA" };
   if (pathname === "/users") return { section: "Administração", title: "Usuários" };
   if (pathname === "/profile") return { section: "Sua conta", title: "Meu perfil" };
+  if (pathname === "/settings") return { section: "Sua conta", title: "Configurações" };
+  if (pathname === "/organization") return { section: "Administração", title: "Minha organização" };
   return { section: "Seu espaço", title: "Visão geral" };
 }
 
@@ -52,7 +54,7 @@ export function AppHeader({ onOpenMenu }: AppHeaderProps) {
         <ThemeToggle />
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
-            <button className="flex items-center gap-2 rounded-xl p-1.5 text-left transition-colors hover:bg-accent sm:gap-3" aria-label="Abrir menu do perfil">
+            <button className="flex cursor-pointer items-center gap-2 rounded-xl p-1.5 text-left transition-colors hover:bg-accent sm:gap-3" aria-label="Abrir menu do perfil">
               <Avatar><AvatarFallback>{initials(user.name)}</AvatarFallback></Avatar>
               <span className="hidden min-w-0 md:block">
                 <span className="block max-w-36 truncate text-xs font-bold text-foreground">{user.name}</span>
@@ -68,7 +70,10 @@ export function AppHeader({ onOpenMenu }: AppHeaderProps) {
             </DropdownMenuLabel>
             <DropdownMenuSeparator />
             <DropdownMenuItem asChild><Link to="/profile"><UserRound className="h-4 w-4" /> Meu perfil</Link></DropdownMenuItem>
-            <DropdownMenuItem disabled><Building2 className="h-4 w-4" /> {user.tenant.name}</DropdownMenuItem>
+            <DropdownMenuItem asChild><Link to="/settings"><Settings2 className="h-4 w-4" /> Configurações</Link></DropdownMenuItem>
+            {user.roles.some((role) => role === "ADMIN" || role === "MANAGER")
+              ? <DropdownMenuItem asChild><Link to="/organization"><Building2 className="h-4 w-4" /> Minha organização</Link></DropdownMenuItem>
+              : <DropdownMenuItem disabled><Building2 className="h-4 w-4" /> {user.tenant.name}</DropdownMenuItem>}
             <DropdownMenuSeparator />
             <DropdownMenuItem onSelect={logout} className="text-red-600 dark:text-red-400 focus:bg-red-50 dark:focus:bg-red-950/40 focus:text-red-700 dark:focus:text-red-300"><LogOut className="h-4 w-4" /> Sair</DropdownMenuItem>
           </DropdownMenuContent>

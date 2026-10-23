@@ -2,6 +2,7 @@ import { lazy, Suspense, type ReactNode } from "react";
 import { createBrowserRouter } from "react-router-dom";
 
 import { AppShell } from "@/components/layout/app-shell";
+import { UnexpectedErrorPage } from "@/app/error-page";
 import { Spinner } from "@/components/ui/spinner";
 import { ProtectedRoute } from "@/features/auth/components/protected-route";
 import { RoleProtectedRoute } from "@/features/auth/components/role-protected-route";
@@ -20,6 +21,8 @@ const ServicesPage = lazy(() => import("@/features/admin/pages/services-page").t
 const SlaPoliciesPage = lazy(() => import("@/features/admin/pages/sla-policies-page").then((module) => ({ default: module.SlaPoliciesPage })));
 const UsersPage = lazy(() => import("@/features/admin/pages/users-page").then((module) => ({ default: module.UsersPage })));
 const ProfilePage = lazy(() => import("@/features/profile/pages/profile-page").then((module) => ({ default: module.ProfilePage })));
+const SettingsPage = lazy(() => import("@/features/settings/pages/settings-page").then((module) => ({ default: module.SettingsPage })));
+const OrganizationPage = lazy(() => import("@/features/organization/pages/organization-page").then((module) => ({ default: module.OrganizationPage })));
 const NotFoundPage = lazy(() => import("@/features/workspace/pages/not-found-page").then((module) => ({ default: module.NotFoundPage })));
 
 function RouteLoader() {
@@ -31,28 +34,36 @@ function suspended(element: ReactNode) {
 }
 
 export const router = createBrowserRouter([
-  { path: "/login", element: suspended(<LoginPage />) },
-  { path: "/activate", element: suspended(<ActivateAccountPage />) },
   {
-    element: <ProtectedRoute />,
-    children: [{ element: <AppShell />, children: [
-      { index: true, element: suspended(<WorkspacePage />) },
-      { path: "profile", element: suspended(<ProfilePage />) },
-      { path: "tickets", element: suspended(<TicketListPage />) },
-      { path: "tickets/new", element: suspended(<CreateTicketPage />) },
-      { path: "tickets/:ticketId", element: suspended(<TicketDetailPage />) },
-      { path: "sla-alerts", element: suspended(<SlaAlertsPage />) },
-      { element: <RoleProtectedRoute allowedRoles={["ADMIN", "MANAGER"]} />, children: [
-        { path: "dashboard", element: suspended(<DashboardPage />) },
-        { path: "teams", element: suspended(<TeamsPage />) },
-        { path: "teams/:teamId", element: suspended(<TeamDetailPage />) },
-        { path: "services", element: suspended(<ServicesPage />) },
-        { path: "sla-policies", element: suspended(<SlaPoliciesPage />) },
-      ] },
-      { element: <RoleProtectedRoute allowedRoles={["ADMIN"]} />, children: [
-        { path: "users", element: suspended(<UsersPage />) },
-      ] },
-    ] }],
+    path: "/",
+    errorElement: <UnexpectedErrorPage />,
+    children: [
+      { path: "login", element: suspended(<LoginPage />) },
+      { path: "activate", element: suspended(<ActivateAccountPage />) },
+      {
+        element: <ProtectedRoute />,
+        children: [{ element: <AppShell />, children: [
+          { index: true, element: suspended(<WorkspacePage />) },
+          { path: "profile", element: suspended(<ProfilePage />) },
+          { path: "settings", element: suspended(<SettingsPage />) },
+          { path: "tickets", element: suspended(<TicketListPage />) },
+          { path: "tickets/new", element: suspended(<CreateTicketPage />) },
+          { path: "tickets/:ticketId", element: suspended(<TicketDetailPage />) },
+          { path: "sla-alerts", element: suspended(<SlaAlertsPage />) },
+          { element: <RoleProtectedRoute allowedRoles={["ADMIN", "MANAGER"]} />, children: [
+            { path: "organization", element: suspended(<OrganizationPage />) },
+            { path: "dashboard", element: suspended(<DashboardPage />) },
+            { path: "teams", element: suspended(<TeamsPage />) },
+            { path: "teams/:teamId", element: suspended(<TeamDetailPage />) },
+            { path: "services", element: suspended(<ServicesPage />) },
+            { path: "sla-policies", element: suspended(<SlaPoliciesPage />) },
+          ] },
+          { element: <RoleProtectedRoute allowedRoles={["ADMIN"]} />, children: [
+            { path: "users", element: suspended(<UsersPage />) },
+          ] },
+        ] }],
+      },
+      { path: "*", element: suspended(<NotFoundPage />) },
+    ],
   },
-  { path: "*", element: suspended(<NotFoundPage />) },
 ]);

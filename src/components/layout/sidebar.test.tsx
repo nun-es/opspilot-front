@@ -23,6 +23,8 @@ describe("Sidebar permissions", () => {
     expect(screen.getByRole("link", { name: "Serviços" })).toHaveAttribute("href", "/services");
     expect(screen.getByRole("link", { name: "Políticas de SLA" })).toHaveAttribute("href", "/sla-policies");
     expect(screen.getByRole("link", { name: "Usuários" })).toHaveAttribute("href", "/users");
+    expect(screen.getByRole("link", { name: "Configurações" })).toHaveAttribute("href", "/settings");
+    expect(screen.getByRole("link", { name: /Acme Tecnologia/i })).toHaveAttribute("href", "/organization");
   });
 
   it("hides administrative modules from customers", () => {
@@ -32,6 +34,8 @@ describe("Sidebar permissions", () => {
     expect(screen.queryByText("Dashboard")).not.toBeInTheDocument();
     expect(screen.queryByText("Usuários")).not.toBeInTheDocument();
     expect(screen.queryByText("Alertas de SLA")).not.toBeInTheDocument();
+    expect(screen.queryByRole("link", { name: /Acme Tecnologia/i })).not.toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Configurações" })).toHaveAttribute("href", "/settings");
   });
 
   it("shows management resources but not users to managers", () => {
@@ -40,5 +44,6 @@ describe("Sidebar permissions", () => {
     expect(screen.getByRole("link", { name: "Equipes" })).toBeInTheDocument();
     expect(screen.getByRole("link", { name: "Serviços" })).toBeInTheDocument();
     expect(screen.queryByText("Usuários")).not.toBeInTheDocument();
+    expect(screen.getByRole("link", { name: /Acme Tecnologia/i })).toHaveAttribute("href", "/organization");
   });
 });

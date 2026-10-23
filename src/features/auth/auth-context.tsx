@@ -1,7 +1,5 @@
 import {
-  createContext,
   useCallback,
-  useContext,
   useEffect,
   useMemo,
   useRef,
@@ -12,25 +10,14 @@ import {
 import { authToken } from "@/lib/auth-token";
 import { onUnauthorized } from "@/lib/api-client";
 import { getTokenRoles, getTokenSubject, isTokenExpired } from "@/lib/jwt";
-import type { AuthUser, LoginRequest, Role } from "@/types/auth";
+import type { AuthUser, LoginRequest, MeResponse, Tenant } from "@/types/auth";
 import { getMe, login as loginRequest } from "@/features/auth/api/auth-api";
 import { useQueryClient } from "@tanstack/react-query";
-import type { MeResponse } from "@/types/auth";
+import { AuthContext, type AuthContextValue } from "@/features/auth/auth-context-store";
+
+export { useAuth } from "@/features/auth/auth-context-store";
 
 export const meQueryKey = ["auth", "me"] as const;
-
-interface AuthContextValue {
-  user: AuthUser | null;
-  isAuthenticated: boolean;
-  isRestoring: boolean;
-  sessionExpired: boolean;
-  login: (credentials: LoginRequest) => Promise<void>;
-  logout: () => void;
-  updateProfile: (profile: MeResponse) => void;
-  hasAnyRole: (...roles: Role[]) => boolean;
-}
-
-const AuthContext = createContext<AuthContextValue | null>(null);
 
 export function AuthProvider({ children }: PropsWithChildren) {
   const queryClient = useQueryClient();
@@ -48,6 +35,12 @@ export function AuthProvider({ children }: PropsWithChildren) {
   const updateProfile = useCallback((profile: MeResponse) => {
     queryClient.setQueryData(meQueryKey, profile);
     setUser((current) => current ? { ...current, ...profile } : current);
+  }, [queryClient]);
+
+  const updateOrganization = useCallback((tenant: Tenant) => {
+    queryClient.setQueryData<MeResponse>(meQueryKey, (current) => current ? { ...current, tenant } : current);
+    setUser((current) => current && (current.tenant.name !== tenant.name || current.tenant.updatedAt !== tenant.updatedAt)
+      ? { ...current, tenant } : current);
   }, [queryClient]);
 
   useEffect(() => {
@@ -104,17 +97,12 @@ export function AuthProvider({ children }: PropsWithChildren) {
       login,
       logout,
       updateProfile,
+      updateOrganization,
       hasAnyRole: (...allowedRoles) =>
         Boolean(user?.roles.some((role) => allowedRoles.includes(role))),
     }),
-    [isRestoring, login, logout, sessionExpired, updateProfile, user],
+    [isRestoring, login, logout, sessionExpired, updateProfile, updateOrganization, user],
   );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
-}
-
-export function useAuth() {
-  const context = useContext(AuthContext);
-  if (!context) throw new Error("useAuth must be used inside AuthProvider");
-  return context;
 }

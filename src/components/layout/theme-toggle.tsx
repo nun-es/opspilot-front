@@ -5,7 +5,7 @@ import { Button } from "@/components/ui/button";
 
 export function ThemeToggle() {
   const { theme, toggleTheme } = useTheme();
-  const dark = theme === "dark";
+  const dark = theme !== "light";
 
   return (
     <Button

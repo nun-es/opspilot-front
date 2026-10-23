@@ -1,13 +1,15 @@
-import { createContext, useContext, useEffect, useState, type PropsWithChildren } from "react";
+import { createContext, useContext, useLayoutEffect, useState, type PropsWithChildren } from "react";
 
-type Theme = "dark" | "light";
+export type Theme = "dark" | "light" | "mono" | "ocean";
 
 const STORAGE_KEY = "opspilot-theme";
-const ThemeContext = createContext<{ theme: Theme; toggleTheme: () => void } | null>(null);
+const themes: Theme[] = ["dark", "light", "mono", "ocean"];
+const ThemeContext = createContext<{ theme: Theme; setTheme: (theme: Theme) => void; toggleTheme: () => void } | null>(null);
 
 function readTheme(): Theme {
   try {
-    return localStorage.getItem(STORAGE_KEY) === "light" ? "light" : "dark";
+    const saved = localStorage.getItem(STORAGE_KEY);
+    return themes.find((theme) => theme === saved) ?? "dark";
   } catch {
     return "dark";
   }
@@ -16,10 +18,13 @@ function readTheme(): Theme {
 export function ThemeProvider({ children }: PropsWithChildren) {
   const [theme, setTheme] = useState<Theme>(readTheme);
 
-  useEffect(() => {
-    document.documentElement.classList.toggle("dark", theme === "dark");
-    document.documentElement.style.colorScheme = theme;
-    document.querySelector('meta[name="theme-color"]')?.setAttribute("content", theme === "dark" ? "#102026" : "#f3f6f6");
+  useLayoutEffect(() => {
+    const dark = theme !== "light";
+    document.documentElement.classList.toggle("dark", dark);
+    document.documentElement.dataset.theme = theme;
+    document.documentElement.style.colorScheme = dark ? "dark" : "light";
+    const browserColor = { dark: "#102026", light: "#f3f6f6", mono: "#0d0d0d", ocean: "#0d1b36" }[theme];
+    document.querySelector('meta[name="theme-color"]')?.setAttribute("content", browserColor);
     try {
       localStorage.setItem(STORAGE_KEY, theme);
     } catch {
@@ -27,7 +32,7 @@ export function ThemeProvider({ children }: PropsWithChildren) {
     }
   }, [theme]);
 
-  return <ThemeContext.Provider value={{ theme, toggleTheme: () => setTheme((current) => current === "dark" ? "light" : "dark") }}>{children}</ThemeContext.Provider>;
+  return <ThemeContext.Provider value={{ theme, setTheme, toggleTheme: () => setTheme((current) => current === "light" ? "dark" : "light") }}>{children}</ThemeContext.Provider>;
 }
 
 export function useTheme() {

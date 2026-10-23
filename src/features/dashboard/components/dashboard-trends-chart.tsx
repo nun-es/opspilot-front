@@ -24,10 +24,10 @@ export function DashboardTrendsChart({ data }: { data: DashboardTrends }) {
                 <YAxis allowDecimals={false} tick={{ fontSize: 11, fill: "hsl(var(--muted-foreground))" }} axisLine={false} tickLine={false} />
                 <Tooltip labelFormatter={(day) => formatDashboardDay(String(day), "long")} formatter={(value, name) => [Number(value).toLocaleString("pt-BR"), name === "createdTickets" ? "Criados" : "Resolvidos"]} contentStyle={{ borderRadius: 10, borderColor: "hsl(var(--border))", backgroundColor: "hsl(var(--popover))", color: "hsl(var(--popover-foreground))", boxShadow: "var(--shadow-panel)", fontSize: 12 }} />
                 <Line type="monotone" dataKey="createdTickets" name="Criados" stroke="hsl(var(--primary))" strokeWidth={2.5} dot={false} activeDot={{ r: 4 }} />
-                <Line type="monotone" dataKey="resolvedTickets" name="Resolvidos" stroke="#10b981" strokeWidth={2.5} dot={false} activeDot={{ r: 4 }} />
+                <Line type="monotone" dataKey="resolvedTickets" name="Resolvidos" stroke="hsl(var(--chart-resolved))" strokeWidth={2.5} dot={false} activeDot={{ r: 4 }} />
               </LineChart>
             </ResponsiveContainer>
-            <div className="mt-1 flex justify-center gap-5 text-xs font-semibold text-slate-500 dark:text-slate-400"><span className="flex items-center gap-2"><span className="h-2 w-5 rounded-full bg-teal-600" />Tickets criados</span><span className="flex items-center gap-2"><span className="h-2 w-5 rounded-full bg-emerald-500" />Tickets resolvidos</span></div>
+            <div className="mt-1 flex justify-center gap-5 text-xs font-semibold text-slate-500 dark:text-slate-400"><span className="flex items-center gap-2"><span className="h-2 w-5 rounded-full bg-primary" />Tickets criados</span><span className="flex items-center gap-2"><span className="h-2 w-5 rounded-full bg-[hsl(var(--chart-resolved))]" />Tickets resolvidos</span></div>
           </div>
         )}
       </CardContent>

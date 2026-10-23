@@ -54,8 +54,8 @@ export function LoginPage() {
   return (
     <main className="relative grid min-h-screen bg-background lg:grid-cols-[minmax(0,1.05fr)_minmax(520px,.95fr)]">
       <div className="absolute right-4 top-4 z-20 sm:right-8 sm:top-6"><ThemeToggle /></div>
-      <section className="relative hidden overflow-hidden bg-[#102026] p-12 text-white lg:flex lg:flex-col xl:p-16">
-        <div className="absolute inset-0 opacity-40 [background-image:radial-gradient(circle_at_20%_20%,rgba(31,173,151,.42),transparent_34%),radial-gradient(circle_at_80%_76%,rgba(77,202,176,.18),transparent_30%)]" />
+      <section className="relative hidden overflow-hidden bg-[hsl(var(--sidebar))] p-12 text-white lg:flex lg:flex-col xl:p-16">
+        <div className="absolute inset-0 opacity-40 theme-glow" />
         <div className="absolute inset-0 opacity-[0.055] [background-image:linear-gradient(rgba(255,255,255,.8)_1px,transparent_1px),linear-gradient(90deg,rgba(255,255,255,.8)_1px,transparent_1px)] [background-size:48px_48px]" />
         <div className="relative z-10"><Brand inverted /></div>
 
@@ -110,7 +110,7 @@ export function LoginPage() {
               <Label htmlFor="password">Senha</Label>
               <div className="relative">
                 <Input id="password" type={showPassword ? "text" : "password"} autoComplete="current-password" placeholder="Digite sua senha" className="pr-11" aria-invalid={Boolean(errors.password)} aria-describedby={errors.password ? "password-error" : undefined} {...register("password")} />
-                <button type="button" onClick={() => setShowPassword((value) => !value)} className="absolute inset-y-0 right-0 flex w-11 items-center justify-center rounded-r-lg text-slate-400 transition-colors hover:text-slate-700 dark:hover:text-slate-200" aria-label={showPassword ? "Ocultar senha" : "Mostrar senha"}>
+                <button type="button" onClick={() => setShowPassword((value) => !value)} className="absolute inset-y-0 right-0 flex w-11 cursor-pointer items-center justify-center rounded-r-lg text-slate-400 transition-colors hover:text-slate-700 dark:hover:text-slate-200" aria-label={showPassword ? "Ocultar senha" : "Mostrar senha"}>
                   {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
                 </button>
               </div>

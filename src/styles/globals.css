@@ -59,6 +59,9 @@
     --input: 180 13% 82%;
     --ring: 173 82% 37%;
     --radius: 0.875rem;
+    --sidebar: 202 27% 11%;
+    --feature-card: 181 48% 15%;
+    --chart-resolved: 160 84% 39%;
   }
 
   .dark {
@@ -85,6 +88,137 @@
     --shadow-panel: 0 1px 2px rgba(0,0,0,.16), 0 12px 32px rgba(0,0,0,.18);
   }
 
+  :root[data-theme="mono"] {
+    --background: 0 0% 5%;
+    --foreground: 0 0% 96%;
+    --card: 0 0% 9%;
+    --card-foreground: 0 0% 96%;
+    --popover: 0 0% 12%;
+    --popover-foreground: 0 0% 96%;
+    --primary: 0 0% 91%;
+    --primary-foreground: 0 0% 7%;
+    --secondary: 0 0% 19%;
+    --secondary-foreground: 0 0% 95%;
+    --muted: 0 0% 17%;
+    --muted-foreground: 0 0% 72%;
+    --accent: 0 0% 21%;
+    --accent-foreground: 0 0% 98%;
+    --destructive: 0 0% 76%;
+    --destructive-foreground: 0 0% 8%;
+    --border: 0 0% 26%;
+    --input: 0 0% 31%;
+    --ring: 0 0% 85%;
+    --sidebar: 0 0% 3%;
+    --feature-card: 0 0% 15%;
+    --chart-resolved: 0 0% 59%;
+    --color-slate-50: #fafafa;
+    --color-slate-100: #f5f5f5;
+    --color-slate-200: #e5e5e5;
+    --color-slate-300: #d4d4d4;
+    --color-slate-400: #a3a3a3;
+    --color-slate-500: #858585;
+    --color-slate-600: #737373;
+    --color-slate-700: #525252;
+    --color-slate-800: #262626;
+    --color-slate-900: #171717;
+    --color-slate-950: #0a0a0a;
+    --color-teal-50: var(--color-slate-50);
+    --color-teal-100: var(--color-slate-100);
+    --color-teal-200: var(--color-slate-200);
+    --color-teal-300: var(--color-slate-300);
+    --color-teal-400: var(--color-slate-400);
+    --color-teal-500: var(--color-slate-500);
+    --color-teal-600: var(--color-slate-600);
+    --color-teal-700: var(--color-slate-700);
+    --color-teal-800: var(--color-slate-800);
+    --color-teal-900: var(--color-slate-900);
+    --color-teal-950: var(--color-slate-950);
+    --color-emerald-50: var(--color-slate-50);
+    --color-emerald-100: var(--color-slate-100);
+    --color-emerald-200: var(--color-slate-200);
+    --color-emerald-300: var(--color-slate-300);
+    --color-emerald-400: var(--color-slate-400);
+    --color-emerald-500: var(--color-slate-500);
+    --color-emerald-600: var(--color-slate-600);
+    --color-emerald-700: var(--color-slate-700);
+    --color-emerald-800: var(--color-slate-800);
+    --color-emerald-900: var(--color-slate-900);
+    --color-emerald-950: var(--color-slate-950);
+    --color-amber-50: var(--color-slate-50);
+    --color-amber-100: var(--color-slate-100);
+    --color-amber-200: var(--color-slate-200);
+    --color-amber-300: var(--color-slate-300);
+    --color-amber-400: var(--color-slate-400);
+    --color-amber-500: var(--color-slate-500);
+    --color-amber-600: var(--color-slate-600);
+    --color-amber-700: var(--color-slate-700);
+    --color-amber-800: var(--color-slate-800);
+    --color-amber-900: var(--color-slate-900);
+    --color-amber-950: var(--color-slate-950);
+    --color-red-50: var(--color-slate-50);
+    --color-red-100: var(--color-slate-100);
+    --color-red-200: var(--color-slate-200);
+    --color-red-300: var(--color-slate-300);
+    --color-red-400: var(--color-slate-400);
+    --color-red-500: var(--color-slate-500);
+    --color-red-600: var(--color-slate-600);
+    --color-red-700: var(--color-slate-700);
+    --color-red-800: var(--color-slate-800);
+    --color-red-900: var(--color-slate-900);
+    --color-red-950: var(--color-slate-950);
+    --color-rose-400: var(--color-slate-400);
+    --color-rose-500: var(--color-slate-500);
+    --color-rose-700: var(--color-slate-700);
+    --color-sky-400: var(--color-slate-400);
+    --color-violet-50: var(--color-slate-50);
+    --color-violet-100: var(--color-slate-100);
+    --color-violet-200: var(--color-slate-200);
+    --color-violet-300: var(--color-slate-300);
+    --color-violet-400: var(--color-slate-400);
+    --color-violet-500: var(--color-slate-500);
+    --color-violet-600: var(--color-slate-600);
+    --color-violet-700: var(--color-slate-700);
+    --color-violet-800: var(--color-slate-800);
+    --color-violet-900: var(--color-slate-900);
+    --color-violet-950: var(--color-slate-950);
+    --color-indigo-400: var(--color-slate-400);
+    --color-indigo-500: var(--color-slate-500);
+  }
+
+  :root[data-theme="ocean"] {
+    --background: 220 41% 8%;
+    --foreground: 216 38% 96%;
+    --card: 220 35% 13%;
+    --card-foreground: 216 38% 96%;
+    --popover: 219 32% 16%;
+    --popover-foreground: 216 38% 96%;
+    --primary: 210 90% 67%;
+    --primary-foreground: 220 45% 8%;
+    --secondary: 218 30% 22%;
+    --secondary-foreground: 216 38% 96%;
+    --muted: 219 27% 20%;
+    --muted-foreground: 216 22% 73%;
+    --accent: 216 38% 25%;
+    --accent-foreground: 212 100% 88%;
+    --border: 218 27% 29%;
+    --input: 218 25% 35%;
+    --ring: 210 90% 67%;
+    --sidebar: 220 49% 9%;
+    --feature-card: 217 47% 20%;
+    --chart-resolved: 195 100% 74%;
+    --color-teal-50: #eff6ff;
+    --color-teal-100: #dbeafe;
+    --color-teal-200: #bfdbfe;
+    --color-teal-300: #93c5fd;
+    --color-teal-400: #60a5fa;
+    --color-teal-500: #3b82f6;
+    --color-teal-600: #2563eb;
+    --color-teal-700: #1d4ed8;
+    --color-teal-800: #1e40af;
+    --color-teal-900: #1e3a8a;
+    --color-teal-950: #172554;
+  }
+
   * { @apply border-border; }
 
   html { @apply antialiased; scroll-behavior: smooth; }
@@ -109,6 +243,14 @@
   .app-canvas {
     background-color: hsl(var(--background));
     background-image: radial-gradient(circle at 75% -15%, hsl(var(--primary) / .075), transparent 32rem);
+  }
+
+  .theme-glow {
+    background-image: radial-gradient(circle at 20% 20%, hsl(var(--primary) / .28), transparent 34%), radial-gradient(circle at 80% 76%, hsl(var(--primary) / .13), transparent 32%);
+  }
+
+  .brand-mark {
+    box-shadow: 0 8px 24px hsl(var(--primary) / .25);
   }
 
   .page-heading {

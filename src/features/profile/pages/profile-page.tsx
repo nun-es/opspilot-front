@@ -42,7 +42,7 @@ function PasswordField({ id, label, error, registration, autoComplete }: {
     <Label htmlFor={id}>{label}</Label>
     <div className="relative">
       <Input id={id} type={visible ? "text" : "password"} autoComplete={autoComplete} className="pr-11" aria-invalid={Boolean(error)} aria-describedby={error ? `${id}-error` : undefined} {...registration} />
-      <button type="button" onClick={() => setVisible((value) => !value)} className="absolute inset-y-0 right-0 flex w-11 items-center justify-center text-muted-foreground" aria-label={`${visible ? "Ocultar" : "Mostrar"} ${label.toLowerCase()}`}>
+      <button type="button" onClick={() => setVisible((value) => !value)} className="absolute inset-y-0 right-0 flex w-11 cursor-pointer items-center justify-center text-muted-foreground" aria-label={`${visible ? "Ocultar" : "Mostrar"} ${label.toLowerCase()}`}>
         {visible ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
       </button>
     </div>

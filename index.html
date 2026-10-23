@@ -3,13 +3,19 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <meta name="theme-color" content="#102026" />
     <script>
+      let savedTheme = "dark";
       try {
-        if (localStorage.getItem("opspilot-theme") !== "light") document.documentElement.classList.add("dark");
-      } catch {
-        document.documentElement.classList.add("dark");
-      }
+        const stored = localStorage.getItem("opspilot-theme");
+        if (["dark", "light", "mono", "ocean"].includes(stored)) savedTheme = stored;
+      } catch {}
+      document.documentElement.dataset.theme = savedTheme;
+      if (savedTheme !== "light") document.documentElement.classList.add("dark");
+      document.querySelector('meta[name="theme-color"]').content = {
+        dark: "#102026", light: "#f3f6f6", mono: "#0d0d0d", ocean: "#0d1b36"
+      }[savedTheme];
     </script>
     <meta name="description" content="OpsPilot — gestão inteligente de operações e suporte técnico." />
     <title>OpsPilot</title>

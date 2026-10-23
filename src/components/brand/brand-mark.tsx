@@ -2,11 +2,16 @@ import { cn } from "@/lib/utils";
 
 export function BrandMark({ className }: { className?: string }) {
   return (
-    <div className={cn("relative flex h-10 w-10 items-center justify-center rounded-[14px] bg-teal-600 shadow-[0_8px_24px_rgba(15,118,110,.25)]", className)} aria-hidden="true">
-      <span className="absolute h-4 w-1.5 -translate-x-[5px] translate-y-[2px] -skew-y-[28deg] rounded-full bg-white/70" />
-      <span className="absolute h-5 w-1.5 translate-x-[1px] -translate-y-[1px] -skew-y-[28deg] rounded-full bg-white" />
-      <span className="absolute h-3 w-1.5 translate-x-[7px] -translate-y-[3px] -skew-y-[28deg] rounded-full bg-teal-200" />
-    </div>
+    <svg
+      className={cn("brand-mark h-10 w-10 shrink-0 rounded-[14px]", className)}
+      viewBox="0 0 40 40"
+      fill="none"
+      aria-hidden="true"
+    >
+      <rect width="40" height="40" rx="14" fill="hsl(var(--primary))" />
+      <circle cx="19.5" cy="20.5" r="9.5" stroke="hsl(var(--primary-foreground))" strokeOpacity=".55" strokeWidth="2.5" />
+      <path d="m19.3 20.7 9.2-9.2M21.8 11.5h6.7v6.7" stroke="hsl(var(--primary-foreground))" strokeWidth="3.2" strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
   );
 }
 

@@ -1,5 +1,5 @@
 import type { LucideIcon } from "lucide-react";
-import { Gauge, Headphones, ShieldCheck, TimerReset, UsersRound, UserRoundCog, Wrench } from "lucide-react";
+import { Gauge, Headphones, Siren, ShieldCheck, TimerReset, UsersRound, UserRoundCog, Wrench } from "lucide-react";
 
 import type { Role } from "@/types/auth";
 
@@ -14,6 +14,7 @@ export interface NavigationItem {
 export const navigationItems: NavigationItem[] = [
   { label: "Dashboard", icon: Gauge, roles: ["ADMIN", "MANAGER"], available: true, href: "/dashboard" },
   { label: "Tickets", icon: Headphones, roles: ["ADMIN", "MANAGER", "AGENT", "CUSTOMER"], available: true, href: "/tickets" },
+  { label: "Incidentes", icon: Siren, roles: ["ADMIN", "MANAGER", "AGENT"], available: true, href: "/incidents" },
   { label: "Equipes", icon: UsersRound, roles: ["ADMIN", "MANAGER"], available: true, href: "/teams" },
   { label: "Serviços", icon: Wrench, roles: ["ADMIN", "MANAGER"], available: true, href: "/services" },
   { label: "Políticas de SLA", icon: TimerReset, roles: ["ADMIN", "MANAGER"], available: true, href: "/sla-policies" },

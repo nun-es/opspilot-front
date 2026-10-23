@@ -7,6 +7,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useAuth } from "@/features/auth/auth-context";
 import { AiAnalysisCard } from "@/features/ai-analysis/components/ai-analysis-card";
+import { TicketIncidentCard } from "@/features/incidents/components/ticket-incident-card";
 import { TicketSlaAlertHistory } from "@/features/sla/components/ticket-sla-alert-history";
 import { TicketActions } from "@/features/tickets/components/ticket-actions";
 import { TicketComments } from "@/features/tickets/components/ticket-comments";
@@ -52,6 +53,7 @@ export function TicketDetailPage() {
 
     <div className="grid gap-6 xl:grid-cols-[minmax(0,1fr)_360px]">
       <div className="space-y-6">
+        {hasAnyRole("ADMIN", "MANAGER", "AGENT") && <TicketIncidentCard ticketId={ticket.id} />}
         <Card><CardHeader className="border-b"><CardTitle className="text-base">Descrição</CardTitle></CardHeader><CardContent className="pt-6"><p className="whitespace-pre-wrap text-sm leading-7 text-slate-600 dark:text-slate-300">{ticket.description}</p>{ticket.resolutionDescription && <div className="mt-6 rounded-xl border border-emerald-200 dark:border-emerald-800/60 bg-emerald-50 dark:bg-emerald-950/40 p-4"><p className="text-xs font-bold uppercase tracking-wider text-emerald-700 dark:text-emerald-300">Solução aplicada</p><p className="mt-2 whitespace-pre-wrap text-sm leading-6 text-emerald-900 dark:text-emerald-200">{ticket.resolutionDescription}</p></div>}</CardContent></Card>
         {canManage ? <TicketActions ticket={ticket} teams={teamsQuery.data || []} members={membersQuery.data || []} canAssign={canAssign} /> : <Card><CardContent className="p-5 text-sm text-slate-500 dark:text-slate-400">Você pode acompanhar e comentar este ticket. Alterações operacionais são realizadas pela equipe de suporte.</CardContent></Card>}
         <AiAnalysisCard ticket={ticket} teams={teamsQuery.data || []} canReview={canManage} />

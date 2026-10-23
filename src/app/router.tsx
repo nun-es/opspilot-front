@@ -12,6 +12,8 @@ const WorkspacePage = lazy(() => import("@/features/workspace/pages/workspace-pa
 const TicketListPage = lazy(() => import("@/features/tickets/pages/ticket-list-page").then((module) => ({ default: module.TicketListPage })));
 const CreateTicketPage = lazy(() => import("@/features/tickets/pages/create-ticket-page").then((module) => ({ default: module.CreateTicketPage })));
 const TicketDetailPage = lazy(() => import("@/features/tickets/pages/ticket-detail-page").then((module) => ({ default: module.TicketDetailPage })));
+const IncidentListPage = lazy(() => import("@/features/incidents/pages/incident-list-page").then((module) => ({ default: module.IncidentListPage })));
+const IncidentDetailPage = lazy(() => import("@/features/incidents/pages/incident-detail-page").then((module) => ({ default: module.IncidentDetailPage })));
 const SlaAlertsPage = lazy(() => import("@/features/sla/pages/sla-alerts-page").then((module) => ({ default: module.SlaAlertsPage })));
 const DashboardPage = lazy(() => import("@/features/dashboard/pages/dashboard-page").then((module) => ({ default: module.DashboardPage })));
 const ActivateAccountPage = lazy(() => import("@/features/auth/pages/activate-account-page").then((module) => ({ default: module.ActivateAccountPage })));
@@ -49,6 +51,10 @@ export const router = createBrowserRouter([
           { path: "tickets", element: suspended(<TicketListPage />) },
           { path: "tickets/new", element: suspended(<CreateTicketPage />) },
           { path: "tickets/:ticketId", element: suspended(<TicketDetailPage />) },
+          { element: <RoleProtectedRoute allowedRoles={["ADMIN", "MANAGER", "AGENT"]} />, children: [
+            { path: "incidents", element: suspended(<IncidentListPage />) },
+            { path: "incidents/:incidentId", element: suspended(<IncidentDetailPage />) },
+          ] },
           { path: "sla-alerts", element: suspended(<SlaAlertsPage />) },
           { element: <RoleProtectedRoute allowedRoles={["ADMIN", "MANAGER"]} />, children: [
             { path: "organization", element: suspended(<OrganizationPage />) },

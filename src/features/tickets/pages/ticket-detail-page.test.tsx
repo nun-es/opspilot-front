@@ -2,6 +2,10 @@ import { render, screen } from "@testing-library/react";
 import { MemoryRouter, Route, Routes } from "react-router-dom";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
+vi.mock("@/features/incidents/hooks/use-incident-queries", () => ({
+  useTicketIncidents: () => ({ data: [], isLoading: false, isError: false }),
+}));
+
 import { TicketDetailPage } from "@/features/tickets/pages/ticket-detail-page";
 import { makeTicket, member, service, team } from "@/features/tickets/test/ticket-factories";
 

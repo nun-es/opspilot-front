@@ -1,0 +1,6 @@
+import { AlertTriangle } from "lucide-react";
+import { Link } from "react-router-dom";
+import { Card, CardContent } from "@/components/ui/card";
+import { useTicketIncidents } from "@/features/incidents/hooks/use-incident-queries";
+import { IncidentStatusBadge } from "@/features/incidents/components/incident-badges";
+export function TicketIncidentCard({ticketId}:{ticketId:string}){const query=useTicketIncidents(ticketId);if(query.isLoading||query.isError||!query.data?.length)return null;return <Card className="border-amber-300/80 dark:border-amber-800"><CardContent className="p-5"><div className="flex gap-3"><AlertTriangle className="mt-0.5 h-5 w-5 shrink-0 text-amber-600"/><div><p className="font-bold">Este ticket está relacionado a um possível incidente</p><div className="mt-3 space-y-2">{query.data.map(i=><Link key={i.id} to={`/incidents/${i.id}`} className="flex flex-wrap items-center gap-2 text-sm font-semibold text-primary hover:underline"><span>{i.code} — {i.title}</span><IncidentStatusBadge status={i.status}/></Link>)}</div><p className="mt-3 text-xs text-muted-foreground">A correlação é uma sugestão operacional e não comprova uma causa raiz.</p></div></div></CardContent></Card>}

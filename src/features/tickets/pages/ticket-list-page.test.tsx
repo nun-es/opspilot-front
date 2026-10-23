@@ -1,4 +1,4 @@
-import { render, screen } from "@testing-library/react";
+import { render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { MemoryRouter } from "react-router-dom";
 import { beforeEach, describe, expect, it, vi } from "vitest";
@@ -22,24 +22,23 @@ function renderPage() { return render(<MemoryRouter><TicketListPage /></MemoryRo
 
 describe("TicketListPage", () => {
   beforeEach(() => {
-    hookState.tickets.mockReturnValue({ data: [makeTicket(), makeTicket({ id: "bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb", title: "Acesso ao portal", priority: "LOW", status: "RESOLVED", teamId: null })], isLoading: false, isError: false });
+    hookState.tickets.mockImplementation(({ page }: { page: number }) => ({ data: { content: [makeTicket(), makeTicket({ id: "bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb", title: "Acesso ao portal", priority: "LOW", status: "RESOLVED", teamId: null })], number: page, size: 10, totalElements: 22, totalPages: 3, first: page === 0, last: page === 2 }, isLoading: false, isError: false }));
     hookState.services.mockReturnValue({ data: [service], isLoading: false });
     hookState.teams.mockReturnValue({ data: [team], isLoading: false });
     hookState.members.mockReturnValue({ data: [member] });
   });
 
-  it("lists real response fields and filters locally by search and status", async () => {
+  it("uses server metadata and sends page and filters", async () => {
     const user = userEvent.setup();
     renderPage();
     expect(screen.getAllByText("Falha ao processar pagamento").length).toBeGreaterThan(0);
     expect(screen.getAllByText("Acesso ao portal").length).toBeGreaterThan(0);
 
-    await user.type(screen.getByLabelText("Buscar tickets"), "checkout inexistente");
-    expect(screen.getByText("Nenhum ticket encontrado")).toBeInTheDocument();
-    await user.clear(screen.getByLabelText("Buscar tickets"));
+    expect(screen.getByText("Exibindo 1–2 de 22 tickets")).toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: "Próxima" }));
+    expect(hookState.tickets).toHaveBeenLastCalledWith(expect.objectContaining({ page: 1, size: 10 }));
     await user.selectOptions(screen.getByLabelText("Filtrar por status"), "RESOLVED");
-    expect(screen.queryByText("Falha ao processar pagamento")).not.toBeInTheDocument();
-    expect(screen.getAllByText("Acesso ao portal").length).toBeGreaterThan(0);
+    expect(hookState.tickets).toHaveBeenLastCalledWith(expect.objectContaining({ page: 0, status: "RESOLVED" }));
   });
 
   it("renders loading and retryable error states", () => {
@@ -52,5 +51,13 @@ describe("TicketListPage", () => {
     renderPage();
     expect(screen.getByText("Não foi possível concluir a solicitação.")).toBeInTheDocument();
     expect(screen.getByRole("button", { name: /tentar novamente/i })).toBeInTheDocument();
+  });
+
+  it("debounces search before requesting a new page", async () => {
+    const user = userEvent.setup();
+    renderPage();
+    await user.type(screen.getByLabelText("Buscar tickets"), "erro");
+    expect(hookState.tickets).toHaveBeenLastCalledWith(expect.objectContaining({ search: "", page: 0 }));
+    await waitFor(() => expect(hookState.tickets).toHaveBeenLastCalledWith(expect.objectContaining({ search: "erro", page: 0 })), { timeout: 1000 });
   });
 });

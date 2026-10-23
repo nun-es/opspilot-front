@@ -1,4 +1,4 @@
-import type { Ticket, TicketHistoryItem, TicketPriority, TicketStatus, TicketType } from "@/features/tickets/types/ticket";
+import type { TicketHistoryItem, TicketPriority, TicketStatus, TicketType } from "@/features/tickets/types/ticket";
 
 export const statusLabels: Record<TicketStatus, string> = { OPEN: "Aberto", ASSIGNED: "Atribuído", IN_PROGRESS: "Em andamento", WAITING_FOR_CUSTOMER: "Aguardando cliente", RESOLVED: "Resolvido", CLOSED: "Fechado", CANCELLED: "Cancelado" };
 export const priorityLabels: Record<TicketPriority, string> = { LOW: "Baixa", MEDIUM: "Média", HIGH: "Alta", CRITICAL: "Crítica" };
@@ -20,22 +20,8 @@ export function allowedStatusTransitions(status: TicketStatus): TicketStatus[] {
   return (["OPEN", "ASSIGNED", "IN_PROGRESS", "WAITING_FOR_CUSTOMER", "CLOSED", "CANCELLED"] as TicketStatus[]).filter((item) => item !== status);
 }
 
-const priorityWeight: Record<TicketPriority, number> = { LOW: 1, MEDIUM: 2, HIGH: 3, CRITICAL: 4 };
 export type TicketSort = "created-desc" | "created-asc" | "priority-desc" | "priority-asc";
 export interface TicketFilters { search: string; status: TicketStatus | "ALL"; priority: TicketPriority | "ALL"; teamId: string; sort: TicketSort }
-
-export function filterAndSortTickets(tickets: Ticket[], filters: TicketFilters) {
-  const search = filters.search.trim().toLocaleLowerCase("pt-BR");
-  return tickets.filter((ticket) => {
-    const matchesSearch = !search || ticket.title.toLocaleLowerCase("pt-BR").includes(search) || ticket.id.toLocaleLowerCase().includes(search.replace("#", ""));
-    return matchesSearch && (filters.status === "ALL" || ticket.status === filters.status) && (filters.priority === "ALL" || ticket.priority === filters.priority) && (!filters.teamId || ticket.teamId === filters.teamId);
-  }).sort((a, b) => {
-    if (filters.sort === "priority-desc") return priorityWeight[b.priority] - priorityWeight[a.priority];
-    if (filters.sort === "priority-asc") return priorityWeight[a.priority] - priorityWeight[b.priority];
-    const diff = new Date(a.createdAt).getTime() - new Date(b.createdAt).getTime();
-    return filters.sort === "created-asc" ? diff : -diff;
-  });
-}
 
 export type SlaState = "not-applicable" | "on-track" | "near" | "overdue" | "met" | "missed";
 export function getSlaState(dueAt: string | null, warningAt: string | null, completedAt: string | null, ticketStatus: TicketStatus, now = new Date()): SlaState {

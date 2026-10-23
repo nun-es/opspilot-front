@@ -1,10 +1,14 @@
-import { useMutation, useQueries, useQuery, useQueryClient } from "@tanstack/react-query";
+import { keepPreviousData, useMutation, useQueries, useQuery, useQueryClient } from "@tanstack/react-query";
 
 import * as ticketApi from "@/features/tickets/api/ticket-api";
+import type { TicketPageParams } from "@/features/tickets/api/ticket-api";
 import type { CreateTicketPayload, Team, Ticket, TicketPriority, TicketStatus, UpdateTicketPayload } from "@/features/tickets/types/ticket";
 
 export const ticketKeys = {
   all: ["tickets"] as const,
+  pages: ["tickets", "pages"] as const,
+  page: (params: TicketPageParams) => [...ticketKeys.pages, params] as const,
+  summary: ["tickets", "summary"] as const,
   detail: (id: string) => ["tickets", id] as const,
   comments: (id: string) => ["tickets", id, "comments"] as const,
   history: (id: string) => ["tickets", id, "history"] as const,
@@ -14,7 +18,16 @@ export const ticketKeys = {
   allMembers: (teamIds: string[]) => ["teams", "all-members", ...teamIds] as const,
 };
 
-export function useTickets() { return useQuery({ queryKey: ticketKeys.all, queryFn: ticketApi.listTickets }); }
+export function useTickets(params: TicketPageParams) {
+  return useQuery({ queryKey: ticketKeys.page(params), queryFn: () => ticketApi.listTickets(params),
+    placeholderData: (previous, query) => {
+      const old = query?.queryKey[2] as TicketPageParams | undefined;
+      return old && old.search === params.search && old.status === params.status && old.priority === params.priority && old.teamId === params.teamId && old.sort === params.sort
+        ? keepPreviousData(previous) : undefined;
+    },
+  });
+}
+export function useTicketSummary() { return useQuery({ queryKey: ticketKeys.summary, queryFn: ticketApi.getTicketSummary }); }
 export function useTicket(ticketId: string) { return useQuery({ queryKey: ticketKeys.detail(ticketId), queryFn: () => ticketApi.getTicket(ticketId), enabled: Boolean(ticketId) }); }
 export function useTicketDetails(ticketIds: string[]) { return useQueries({ queries: ticketIds.map((ticketId) => ({ queryKey: ticketKeys.detail(ticketId), queryFn: () => ticketApi.getTicket(ticketId), staleTime: 60_000, retry: false })) }); }
 export function useManagedServices() { return useQuery({ queryKey: ticketKeys.services, queryFn: ticketApi.listManagedServices }); }

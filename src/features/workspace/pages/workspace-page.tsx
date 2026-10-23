@@ -7,45 +7,41 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { useAuth } from "@/features/auth/auth-context";
 import { TicketPriorityBadge } from "@/features/tickets/components/ticket-priority-badge";
 import { TicketStatusBadge } from "@/features/tickets/components/ticket-status-badge";
-import { useTickets } from "@/features/tickets/hooks/use-ticket-queries";
+import { useTicketSummary, useTickets } from "@/features/tickets/hooks/use-ticket-queries";
 import { formatDate, ticketCode } from "@/features/tickets/lib/ticket-utils";
 import type { Ticket as TicketData } from "@/features/tickets/types/ticket";
 
-const activeStatuses = new Set(["OPEN", "ASSIGNED", "IN_PROGRESS", "WAITING_FOR_CUSTOMER"]);
-
 export function WorkspacePage() {
   const { user, hasAnyRole } = useAuth();
-  const tickets = useTickets();
+  const tickets = useTickets({ page: 0, size: 5, search: "", status: "ALL", priority: "ALL", teamId: "", sort: "created-desc" });
+  const summary = useTicketSummary();
   if (!user) return null;
 
-  const visible = tickets.data || [];
-  const active = visible.filter((ticket) => activeStatuses.has(ticket.status));
-  const urgent = active.filter((ticket) => ticket.priority === "HIGH" || ticket.priority === "CRITICAL");
-  const recent = [...visible].sort((a, b) => Date.parse(b.createdAt) - Date.parse(a.createdAt)).slice(0, 5);
+  const recent = tickets.data?.content || [];
   const canSeeDashboard = hasAnyRole("ADMIN", "MANAGER");
   const canSeeAlerts = hasAnyRole("ADMIN", "MANAGER", "AGENT");
   const firstName = user.name.trim().split(/\s+/)[0];
 
   return (
     <div className="mx-auto max-w-[1540px] space-y-7 animate-fade-up">
-      <section className="relative overflow-hidden rounded-[28px] border border-teal-700/20 bg-[#12343a] px-6 py-8 text-white shadow-[0_20px_60px_rgba(7,35,38,.16)] sm:px-9 sm:py-10">
-        <div aria-hidden="true" className="pointer-events-none absolute inset-0 opacity-70 [background-image:radial-gradient(circle_at_92%_8%,rgba(55,211,175,.28),transparent_28%),radial-gradient(circle_at_65%_100%,rgba(18,118,110,.3),transparent_42%)]" />
+      <section className="relative overflow-hidden rounded-[28px] border border-teal-700/20 bg-[hsl(var(--feature-card))] px-6 py-8 text-white shadow-panel sm:px-9 sm:py-10">
+        <div aria-hidden="true" className="theme-glow pointer-events-none absolute inset-0 opacity-70" />
         <div aria-hidden="true" className="pointer-events-none absolute -right-16 -top-28 h-72 w-72 rounded-full border-[44px] border-white/[0.045]" />
         <div className="relative max-w-2xl">
           <p className="text-[11px] font-bold uppercase tracking-[0.17em] text-teal-200">Visão geral</p>
           <h2 className="mt-3 text-balance text-3xl font-extrabold tracking-[-0.035em] sm:text-4xl">Olá, {firstName}.</h2>
           <p className="mt-3 max-w-xl text-sm leading-6 text-teal-50/80 sm:text-base">Acompanhe as solicitações da {user.tenant.name} e escolha o que precisa de atenção agora.</p>
           <div className="mt-7 flex flex-wrap gap-3">
-            <Button asChild className="bg-white text-[#12343a] shadow-none hover:bg-teal-50 hover:shadow-none"><Link to="/tickets">Ver tickets <ArrowRight className="h-4 w-4" /></Link></Button>
+            <Button asChild className="bg-white text-[hsl(var(--feature-card))] shadow-none hover:bg-teal-50 hover:shadow-none"><Link to="/tickets">Ver tickets <ArrowRight className="h-4 w-4" /></Link></Button>
             <Button asChild variant="outline" className="border-white/25 bg-white/5 text-white hover:border-white/45 hover:bg-white/10 hover:text-white"><Link to="/tickets/new"><Plus className="h-4 w-4" /> Novo ticket</Link></Button>
           </div>
         </div>
       </section>
 
       <section aria-label="Resumo dos tickets" className="grid gap-3 sm:grid-cols-3">
-        <SummaryCard icon={Ticket} label="Tickets visíveis" value={visible.length} loading={tickets.isPending || tickets.isError} detail="No seu acesso atual" />
-        <SummaryCard icon={Clock3} label="Em atendimento" value={active.length} loading={tickets.isPending || tickets.isError} detail="Ainda sem conclusão" />
-        <SummaryCard icon={TriangleAlert} label="Prioridade alta" value={urgent.length} loading={tickets.isPending || tickets.isError} detail="Entre os tickets ativos" />
+        <SummaryCard icon={Ticket} label="Tickets visíveis" value={summary.data?.total || 0} loading={summary.isPending || summary.isError} detail="No seu acesso atual" />
+        <SummaryCard icon={Clock3} label="Em atendimento" value={summary.data?.active || 0} loading={summary.isPending || summary.isError} detail="Ainda sem conclusão" />
+        <SummaryCard icon={TriangleAlert} label="Prioridade alta" value={summary.data?.urgent || 0} loading={summary.isPending || summary.isError} detail="Entre os tickets ativos" />
       </section>
 
       <div className="grid gap-6 xl:grid-cols-[minmax(0,1.55fr)_minmax(280px,.65fr)]">

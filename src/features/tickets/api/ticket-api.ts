@@ -1,7 +1,12 @@
 import { apiClient } from "@/lib/api-client";
-import type { CreateTicketPayload, ManagedService, Team, TeamMember, Ticket, TicketComment, TicketHistoryItem, TicketPriority, TicketStatus, UpdateTicketPayload } from "@/features/tickets/types/ticket";
+import type { CreateTicketPayload, ManagedService, Team, TeamMember, Ticket, TicketComment, TicketHistoryItem, TicketPage, TicketPriority, TicketStatus, TicketSummary, UpdateTicketPayload } from "@/features/tickets/types/ticket";
+import type { TicketFilters } from "@/features/tickets/lib/ticket-utils";
 
-export async function listTickets() { return (await apiClient.get<Ticket[]>("/tickets")).data; }
+export interface TicketPageParams extends TicketFilters { page: number; size: number }
+export async function listTickets({ page, size, search, status, priority, teamId, sort }: TicketPageParams) {
+  return (await apiClient.get<TicketPage>("/tickets", { params: { page, size, sort, ...(search.trim() && { search: search.trim() }), ...(status !== "ALL" && { status }), ...(priority !== "ALL" && { priority }), ...(teamId && { teamId }) } })).data;
+}
+export async function getTicketSummary() { return (await apiClient.get<TicketSummary>("/tickets/summary")).data; }
 export async function getTicket(ticketId: string) { return (await apiClient.get<Ticket>(`/tickets/${ticketId}`)).data; }
 export async function createTicket(payload: CreateTicketPayload) { return (await apiClient.post<Ticket>("/tickets", payload)).data; }
 export async function updateTicket(ticketId: string, payload: UpdateTicketPayload) { return (await apiClient.put<Ticket>(`/tickets/${ticketId}`, payload)).data; }

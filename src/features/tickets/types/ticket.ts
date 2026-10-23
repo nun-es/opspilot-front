@@ -30,6 +30,18 @@ export interface Ticket {
   updatedAt: string;
 }
 
+export interface TicketPage {
+  content: Ticket[];
+  number: number;
+  size: number;
+  totalElements: number;
+  totalPages: number;
+  first: boolean;
+  last: boolean;
+}
+
+export interface TicketSummary { total: number; active: number; urgent: number }
+
 export interface CreateTicketPayload {
   title: string;
   description: string;

@@ -1,3 +1,5 @@
+import { pageInfo } from "@/components/layout/page-info";
+import { PageInfoPopover } from "@/components/layout/page-info-popover";
 import { useEffect, useState } from "react";
 import { Navigate, useSearchParams } from "react-router-dom";
 
@@ -45,7 +47,7 @@ export function DashboardPage() {
   return (
     <div className="mx-auto max-w-[1540px] space-y-6 animate-fade-up">
       <div className="page-heading">
-        <div><p className="page-eyebrow">Indicadores</p><h2 className="page-title">Dashboard</h2><p className="page-description">Volume de tickets, prazos e atendimento por equipe no período selecionado.</p></div>
+        <div><p className="page-eyebrow">Indicadores</p><div className="page-title-row"><h2 className="page-title">Dashboard</h2><PageInfoPopover {...pageInfo.dashboard} /></div><p className="page-description">Volume de tickets, prazos e atendimento por equipe no período selecionado.</p></div>
         <p className="rounded-xl border bg-card px-3 py-2 text-xs font-semibold text-muted-foreground">{period}</p>
       </div>
 

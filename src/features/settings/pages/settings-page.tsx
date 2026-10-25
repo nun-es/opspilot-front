@@ -1,3 +1,5 @@
+import { pageInfo } from "@/components/layout/page-info";
+import { PageInfoPopover } from "@/components/layout/page-info-popover";
 import { useTheme, type Theme } from "@/app/theme-context";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { cn } from "@/lib/utils";
@@ -17,7 +19,7 @@ export function SettingsPage() {
       <div className="page-heading">
         <div>
           <p className="page-eyebrow">Sua experiência</p>
-          <h2 className="page-title">Configurações</h2>
+          <div className="page-title-row"><h2 className="page-title">Configurações</h2><PageInfoPopover {...pageInfo.settings} /></div>
           <p className="page-description">Escolha as cores do OpsPilot. A mudança é aplicada na hora e salva neste navegador.</p>
         </div>
       </div>

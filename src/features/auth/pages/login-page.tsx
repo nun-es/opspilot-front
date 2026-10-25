@@ -1,3 +1,5 @@
+import { pageInfo } from "@/components/layout/page-info";
+import { PageInfoPopover } from "@/components/layout/page-info-popover";
 import { useState } from "react";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Activity, ArrowRight, Eye, EyeOff, LockKeyhole, ShieldCheck } from "lucide-react";
@@ -92,7 +94,7 @@ export function LoginPage() {
           <div className="mb-10 lg:hidden"><Brand /></div>
           <div className="mb-8">
             <p className="mb-2 text-sm font-bold text-primary">Bem-vindo de volta</p>
-            <h2 className="text-3xl font-extrabold tracking-tight text-slate-950 dark:text-slate-100">Acesse sua conta</h2>
+            <div className="flex items-center gap-1"><h2 className="text-3xl font-extrabold tracking-tight text-slate-950 dark:text-slate-100">Acesse sua conta</h2><PageInfoPopover {...pageInfo.login} /></div>
             <p className="mt-3 text-sm leading-6 text-slate-500 dark:text-slate-400">Entre com o e-mail e a senha da sua organização.</p>
           </div>
 

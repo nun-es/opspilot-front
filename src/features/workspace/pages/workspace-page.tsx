@@ -1,3 +1,5 @@
+import { pageInfo } from "@/components/layout/page-info";
+import { PageInfoPopover } from "@/components/layout/page-info-popover";
 import { ArrowRight, ArrowUpRight, Clock3, Plus, Ticket, TriangleAlert } from "lucide-react";
 import { Link } from "react-router-dom";
 
@@ -29,7 +31,7 @@ export function WorkspacePage() {
         <div aria-hidden="true" className="pointer-events-none absolute -right-16 -top-28 h-72 w-72 rounded-full border-[44px] border-white/[0.045]" />
         <div className="relative max-w-2xl">
           <p className="text-[11px] font-bold uppercase tracking-[0.17em] text-teal-200">Visão geral</p>
-          <h2 className="mt-3 text-balance text-3xl font-extrabold tracking-[-0.035em] sm:text-4xl">Olá, {firstName}.</h2>
+          <div className="mt-3 flex items-center gap-1"><h2 className="text-balance text-3xl font-extrabold tracking-[-0.035em] sm:text-4xl">Olá, {firstName}.</h2><PageInfoPopover {...pageInfo.workspace} className="text-teal-100 hover:bg-white/10 hover:text-white" /></div>
           <p className="mt-3 max-w-xl text-sm leading-6 text-teal-50/80 sm:text-base">Acompanhe as solicitações da {user.tenant.name} e escolha o que precisa de atenção agora.</p>
           <div className="mt-7 flex flex-wrap gap-3">
             <Button asChild className="bg-white text-[hsl(var(--feature-card))] shadow-none hover:bg-teal-50 hover:shadow-none"><Link to="/tickets">Ver tickets <ArrowRight className="h-4 w-4" /></Link></Button>

@@ -1,3 +1,5 @@
+import { pageInfo } from "@/components/layout/page-info";
+import { PageInfoPopover } from "@/components/layout/page-info-popover";
 import { useEffect, useMemo, useState } from "react";
 import { CircleAlert, Plus, RotateCw, Search, SlidersHorizontal } from "lucide-react";
 import { Link } from "react-router-dom";
@@ -43,7 +45,7 @@ export function TicketListPage() {
   const hasFilters = filters.search !== "" || filters.status !== "ALL" || filters.priority !== "ALL" || filters.teamId !== "";
 
   return <div className="mx-auto max-w-[1500px] space-y-6 animate-fade-up">
-    <div className="page-heading"><div><p className="page-eyebrow">Atendimento</p><h2 className="page-title">Tickets</h2><p className="page-description">Consulte solicitações e acompanhe o andamento de cada atendimento.</p></div><Button asChild><Link to="/tickets/new"><Plus className="h-4 w-4" /> Novo ticket</Link></Button></div>
+    <div className="page-heading"><div><p className="page-eyebrow">Atendimento</p><div className="page-title-row"><h2 className="page-title">Tickets</h2><PageInfoPopover {...pageInfo.tickets} /></div><p className="page-description">Consulte solicitações e acompanhe o andamento de cada atendimento.</p></div><Button asChild><Link to="/tickets/new"><Plus className="h-4 w-4" /> Novo ticket</Link></Button></div>
 
     <Card className="overflow-hidden">
       <div className="border-b p-4 sm:p-5"><div className="grid gap-3 lg:grid-cols-[minmax(260px,1fr)_repeat(4,minmax(150px,auto))]">

@@ -36,6 +36,19 @@
   to { opacity: 1; transform: translateY(0); }
 }
 
+@keyframes page-info-open {
+  from { opacity: 0; transform: translateY(-4px) scale(.98); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+.page-info-popover {
+  animation: page-info-open .16s ease-out both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .page-info-popover { animation: none; }
+}
+
 @layer base {
   :root {
     color-scheme: light;
@@ -263,6 +276,14 @@
 
   .page-title {
     @apply mt-2 text-[clamp(1.7rem,2.6vw,2.35rem)] font-extrabold leading-tight tracking-[-0.035em] text-foreground;
+  }
+
+  .page-title-row {
+    @apply mt-2 flex items-center gap-1;
+  }
+
+  .page-title-row .page-title {
+    @apply mt-0;
   }
 
   .page-description {

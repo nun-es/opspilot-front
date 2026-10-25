@@ -1,0 +1,29 @@
+export interface PageInfo {
+  title: string;
+  description: string;
+  features: readonly string[];
+  start: string;
+}
+
+export const pageInfo = {
+  login: { title: "Acesse sua conta", description: "Entre no OpsPilot com o acesso da sua organização.", features: ["Entrar com e-mail e senha.", "Alternar o tema da interface."], start: "Informe suas credenciais e selecione Entrar." },
+  activate: { title: "Ative sua conta", description: "Defina a senha do convite recebido para começar a usar o OpsPilot.", features: ["Criar e confirmar sua senha.", "Mostrar a senha enquanto digita."], start: "Abra o link do convite e preencha os dois campos de senha." },
+  workspace: { title: "Visão geral", description: "Veja rapidamente as solicitações disponíveis para você.", features: ["Consultar o resumo e os tickets recentes.", "Abrir um ticket ou acessar outras áreas permitidas."], start: "Comece pelos tickets recentes ou use um dos acessos rápidos." },
+  tickets: { title: "Tickets", description: "Acompanhe as solicitações da sua organização disponíveis para seu acesso.", features: ["Buscar, filtrar e ordenar tickets.", "Abrir uma nova solicitação ou consultar seus detalhes."], start: "Use a busca ou os filtros e selecione um ticket da lista." },
+  createTicket: { title: "Criar ticket", description: "Registre uma solicitação para acompanhamento.", features: ["Descrever o pedido e escolher o serviço.", "Definir tipo e prioridade; gestores podem escolher a equipe."], start: "Preencha o formulário e selecione Criar ticket." },
+  ticketDetail: { title: "Detalhes do ticket", description: "Acompanhe uma solicitação e seu histórico em um só lugar.", features: ["Ler a descrição, os prazos, comentários e alterações.", "Comentar; a equipe de suporte também pode executar ações de atendimento."], start: "Leia a descrição e use a área de comentários ou as ações disponíveis para seu perfil." },
+  incidents: { title: "Central de Incidentes", description: "Acompanhe sugestões de problemas relacionados a vários tickets.", features: ["Ver totais de sugestões, incidentes ativos e resolvidos.", "Abrir um incidente para avaliar os tickets relacionados."], start: "Selecione um incidente da lista para examinar a sugestão." },
+  incidentDetail: { title: "Detalhes do incidente", description: "Examine uma correlação de tickets e acompanhe a decisão da equipe.", features: ["Consultar análise, tickets relacionados e histórico.", "Administradores e gestores podem validar sugestões, alterar estado e severidade e ajustar vínculos."], start: "Confira a análise e os tickets antes de tomar uma decisão." },
+  slaAlerts: { title: "Alertas de SLA", description: "Consulte alertas gerados para os prazos de resposta e resolução.", features: ["Ver prazo, tipo, processamento e destinatário.", "Abrir os detalhes do alerta ou o ticket relacionado."], start: "Selecione o ícone de detalhes em um alerta ou abra seu ticket." },
+  dashboard: { title: "Dashboard", description: "Acompanhe indicadores de atendimento no período escolhido.", features: ["Filtrar por período e equipe.", "Ver volume, tendências, prazos e desempenho das equipes."], start: "Ajuste os filtros e consulte os painéis abaixo." },
+  teams: { title: "Equipes", description: "Organize as equipes responsáveis pelos atendimentos.", features: ["Criar, editar e excluir equipes.", "Abrir uma equipe para gerenciar seus membros."], start: "Crie uma equipe ou selecione uma já cadastrada." },
+  teamDetail: { title: "Detalhes da equipe", description: "Consulte uma equipe e mantenha sua lista de membros.", features: ["Ver os dados e membros da equipe.", "Adicionar ou remover membros disponíveis."], start: "Use o seletor de membros para incluir alguém na equipe." },
+  services: { title: "Serviços gerenciados", description: "Cadastre os serviços usados nos tickets e nas políticas de SLA.", features: ["Criar, editar e excluir serviços.", "Alterar a situação de cada serviço."], start: "Selecione Novo serviço para cadastrar um item." },
+  slaPolicies: { title: "Políticas de SLA", description: "Defina prazos de primeira resposta e resolução por serviço e prioridade.", features: ["Criar e editar políticas.", "Consultar ou excluir políticas cadastradas."], start: "Cadastre um serviço antes de criar sua primeira política." },
+  users: { title: "Usuários", description: "Consulte as pessoas com acesso à organização.", features: ["Buscar usuários por nome ou e-mail.", "Enviar convites para novos usuários."], start: "Consulte a lista ou selecione Convidar usuário." },
+  profile: { title: "Meu perfil", description: "Consulte seus dados e mantenha seu acesso atualizado.", features: ["Atualizar o nome exibido.", "Alterar sua senha e consultar os dados da conta."], start: "Escolha Informações pessoais ou Segurança para fazer a alteração." },
+  settings: { title: "Configurações", description: "Escolha a aparência do OpsPilot neste navegador.", features: ["Alternar entre os temas disponíveis.", "Ver a alteração aplicada imediatamente."], start: "Selecione uma das opções de aparência." },
+  organization: { title: "Minha organização", description: "Consulte os dados da empresa cadastrada no OpsPilot.", features: ["Ver nome, identificador e datas da organização.", "Administradores podem alterar o nome da empresa."], start: "Confira os dados; se você for administrador, use Editar empresa." },
+  notFound: { title: "Página não encontrada", description: "O endereço acessado não corresponde a uma página disponível.", features: ["Voltar para tickets ou para o login."], start: "Use o botão de retorno para continuar no OpsPilot." },
+  error: { title: "Não foi possível abrir esta página", description: "O OpsPilot encontrou um erro ao abrir esta página.", features: ["Tentar carregar novamente.", "Voltar ao início."], start: "Selecione Tentar novamente; se o erro continuar, volte ao início." },
+} satisfies Record<string, PageInfo>;

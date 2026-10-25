@@ -1,3 +1,5 @@
+import { pageInfo } from "@/components/layout/page-info";
+import { PageInfoPopover } from "@/components/layout/page-info-popover";
 import { useMemo } from "react";
 import { ArrowLeft, Building2, CalendarDays, CircleAlert, RotateCw, UserRound, UsersRound, Wrench } from "lucide-react";
 import { Link, useParams } from "react-router-dom";
@@ -49,7 +51,7 @@ export function TicketDetailPage() {
   const requesterName = userNames.get(ticket.requesterId) || (ticket.requesterId === user?.id ? user.name : "Solicitante não disponível");
 
   return <div className="mx-auto max-w-[1450px] space-y-6 animate-fade-up">
-    <div><Button variant="ghost" size="sm" asChild className="-ml-3 mb-3 text-muted-foreground"><Link to="/tickets"><ArrowLeft className="h-4 w-4" /> Voltar para tickets</Link></Button><div className="page-heading"><div className="min-w-0"><div className="flex flex-wrap items-center gap-2"><span className="page-eyebrow">{ticketCode(ticket.id)}</span><TicketStatusBadge status={ticket.status} /><TicketPriorityBadge priority={ticket.priority} /></div><h2 className="page-title text-balance">{ticket.title}</h2><p className="mt-2 text-xs text-muted-foreground">Atualizado em {formatDate(ticket.updatedAt)}</p></div></div></div>
+    <div><Button variant="ghost" size="sm" asChild className="-ml-3 mb-3 text-muted-foreground"><Link to="/tickets"><ArrowLeft className="h-4 w-4" /> Voltar para tickets</Link></Button><div className="page-heading"><div className="min-w-0"><div className="flex flex-wrap items-center gap-2"><span className="page-eyebrow">{ticketCode(ticket.id)}</span><TicketStatusBadge status={ticket.status} /><TicketPriorityBadge priority={ticket.priority} /></div><div className="page-title-row"><h2 className="page-title min-w-0 text-balance">{ticket.title}</h2><PageInfoPopover {...pageInfo.ticketDetail} /></div><p className="mt-2 text-xs text-muted-foreground">Atualizado em {formatDate(ticket.updatedAt)}</p></div></div></div>
 
     <div className="grid gap-6 xl:grid-cols-[minmax(0,1fr)_360px]">
       <div className="space-y-6">

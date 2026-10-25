@@ -1,3 +1,5 @@
+import { pageInfo } from "@/components/layout/page-info";
+import { PageInfoPopover } from "@/components/layout/page-info-popover";
 import { useEffect, useState } from "react";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Building2, Pencil, Save } from "lucide-react";
@@ -54,7 +56,7 @@ export function OrganizationPage() {
   const tenant = organization.data;
   return <div className="mx-auto max-w-5xl space-y-6 animate-fade-up">
     <div className="flex flex-wrap items-center justify-between gap-4">
-      <div><p className="page-eyebrow">Administração</p><h2 className="page-title">Minha organização</h2><p className="page-description">Consulte os dados da empresa exibidos no OpsPilot.</p></div>
+      <div><p className="page-eyebrow">Administração</p><div className="page-title-row"><h2 className="page-title">Minha organização</h2><PageInfoPopover {...pageInfo.organization} /></div><p className="page-description">Consulte os dados da empresa exibidos no OpsPilot.</p></div>
       {isAdmin && !editing && <Button onClick={() => { setSaveError(undefined); form.reset({ name: tenant.name }); setEditing(true); }}><Pencil className="h-4 w-4" /> Editar empresa</Button>}
     </div>
     <Card>

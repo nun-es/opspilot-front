@@ -1,3 +1,4 @@
+import { pageInfo } from "@/components/layout/page-info";
 import { useMemo, useState } from "react";
 import { ChevronLeft, ChevronRight, Mail, Search, UserPlus, UserRound } from "lucide-react";
 import { Navigate } from "react-router-dom";
@@ -63,7 +64,7 @@ export function UsersPage() {
 
   return (
     <div className="mx-auto max-w-[1200px] space-y-6 animate-fade-up">
-      <AdminPageHeader
+      <AdminPageHeader info={pageInfo.users}
         eyebrow="Administração"
         title="Usuários"
         description="Consulte os usuários da organização e envie novos convites de acesso."

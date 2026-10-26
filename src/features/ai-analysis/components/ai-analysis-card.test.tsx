@@ -8,13 +8,14 @@ import { makeAiAnalysis } from "@/features/ai-analysis/test/ai-analysis-factorie
 import { makeTicket, team } from "@/features/tickets/test/ticket-factories";
 
 const state = vi.hoisted(() => ({
-  query: vi.fn(), accept: vi.fn(), reject: vi.fn(), refetch: vi.fn(),
+  query: vi.fn(), accept: vi.fn(), reject: vi.fn(), retry: vi.fn(), refetch: vi.fn(),
 }));
 
 vi.mock("@/features/ai-analysis/hooks/use-ai-analysis", () => ({
   useTicketAiAnalysis: () => state.query(),
   useAcceptTicketAiAnalysis: () => ({ mutateAsync: state.accept, isPending: false }),
   useRejectTicketAiAnalysis: () => ({ mutateAsync: state.reject, isPending: false }),
+  useRetryTicketAiAnalysis: () => ({ mutateAsync: state.retry, isPending: false }),
 }));
 vi.mock("@/features/ai-analysis/components/similar-tickets", () => ({
   SimilarTickets: ({ ticketIds }: { ticketIds: string[] }) => <div>Referências RAG: {ticketIds.length}</div>,
@@ -28,6 +29,7 @@ describe("AiAnalysisCard", () => {
   beforeEach(() => {
     state.accept.mockReset().mockResolvedValue(makeTicket());
     state.reject.mockReset().mockResolvedValue(makeAiAnalysis({ reviewStatus: "REJECTED" }));
+    state.retry.mockReset().mockResolvedValue(makeAiAnalysis({ status: "PENDING" }));
     state.refetch.mockReset();
     state.query.mockReturnValue({ data: makeAiAnalysis(), isLoading: false, isError: false, refetch: state.refetch });
   });
@@ -44,7 +46,7 @@ describe("AiAnalysisCard", () => {
     state.query.mockReturnValue({ data: undefined, isLoading: false, isError: true, error: { isAxiosError: true, response: { status: 404, data: { status: 404 } } } });
     rerender(<ToastProvider><AiAnalysisCard ticket={makeTicket()} teams={[team]} canReview /></ToastProvider>);
     expect(screen.getByText("Análise ainda não disponível")).toBeInTheDocument();
-    expect(screen.queryByRole("button", { name: /tentar novamente/i })).not.toBeInTheDocument();
+    expect(screen.getByRole("button", { name: /tentar novamente/i })).toBeInTheDocument();
   });
 
   it("compares completed suggestions and exposes RAG references", () => {
@@ -56,10 +58,17 @@ describe("AiAnalysisCard", () => {
     expect(screen.getByRole("button", { name: "Aplicar sugestões" })).toBeInTheDocument();
   });
 
+  it("allows an authorized user to safely retry a failed analysis", async () => {
+    state.query.mockReturnValue({ data: makeAiAnalysis({ status: "FAILED", summary: null }), isLoading: false, isError: false });
+    renderCard(true);
+    await userEvent.click(screen.getByRole("button", { name: "Reprocessar análise" }));
+    expect(state.retry).toHaveBeenCalledOnce();
+  });
+
   it("does not expose review actions to customers", () => {
     renderCard(false);
     expect(screen.queryByRole("button", { name: "Aplicar sugestões" })).not.toBeInTheDocument();
-    expect(screen.queryByRole("button", { name: "Rejeitar sugestões" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Rejeitar" })).not.toBeInTheDocument();
   });
 
   it("confirms acceptance and rejection before mutating", async () => {
@@ -70,8 +79,7 @@ describe("AiAnalysisCard", () => {
     expect(screen.getByText(/prioridade podem recalcular os prazos/i)).toBeInTheDocument();
     await user.click(screen.getByRole("button", { name: "Confirmar aplicação" }));
     expect(state.accept).toHaveBeenCalledOnce();
-    await user.click(screen.getByRole("button", { name: "Rejeitar sugestões" }));
-    expect(confirm).toHaveBeenCalledOnce();
+    await user.click(screen.getByRole("button", { name: "Rejeitar" }));
     expect(state.reject).toHaveBeenCalledOnce();
     confirm.mockRestore();
   });

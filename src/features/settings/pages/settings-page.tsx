@@ -3,6 +3,7 @@ import { PageInfoPopover } from "@/components/layout/page-info-popover";
 import { useTheme, type Theme } from "@/app/theme-context";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { cn } from "@/lib/utils";
+import { NotificationSettings } from "@/features/notifications/notification-settings";
 
 const themeOptions: { id: Theme; name: string; description: string; background: string; surface: string; accent: string; foreground: string }[] = [
   { id: "dark", name: "Escuro", description: "Visual atual com detalhes em verde.", background: "#17262b", surface: "#213239", accent: "#20c5aa", foreground: "#eff5f4" },
@@ -71,6 +72,7 @@ export function SettingsPage() {
           </p>
         </CardContent>
       </Card>
+      <NotificationSettings />
     </div>
   );
 }

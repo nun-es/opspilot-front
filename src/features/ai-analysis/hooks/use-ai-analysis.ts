@@ -8,7 +8,7 @@ export const aiAnalysisKeys = {
   analysis: (ticketId: string) => ["tickets", ticketId, "ai-analysis"] as const,
 };
 export const AI_ANALYSIS_POLL_INTERVAL_MS = 5_000;
-export function getAiAnalysisPollingInterval(status?: string) { return status === "PENDING" ? AI_ANALYSIS_POLL_INTERVAL_MS : false; }
+export function getAiAnalysisPollingInterval(status?: string) { return status === "PENDING" || status === "PROCESSING" ? AI_ANALYSIS_POLL_INTERVAL_MS : false; }
 
 export function useTicketAiAnalysis(ticketId: string) {
   return useQuery({
@@ -48,3 +48,4 @@ export function useRejectTicketAiAnalysis(ticketId: string) {
 export function useReferencedTickets(ticketIds: string[]) {
   return useTicketDetails(ticketIds);
 }
+export function useRetryTicketAiAnalysis(ticketId:string){const queryClient=useQueryClient();return useMutation({mutationFn:()=>aiApi.retryTicketAiAnalysis(ticketId),onSuccess:analysis=>{queryClient.setQueryData(aiAnalysisKeys.analysis(ticketId),analysis);void queryClient.invalidateQueries({queryKey:aiAnalysisKeys.analysis(ticketId)})}})}

@@ -1,6 +1,6 @@
 import type { TicketPriority, TicketType } from "@/features/tickets/types/ticket";
 
-export type AiAnalysisStatus = "PENDING" | "COMPLETED" | "FAILED";
+export type AiAnalysisStatus = "PENDING" | "PROCESSING" | "COMPLETED" | "FAILED";
 export type AiReviewStatus = "PENDING" | "ACCEPTED" | "REJECTED";
 
 export interface TicketAiAnalysis {

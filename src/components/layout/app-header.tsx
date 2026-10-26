@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/button";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { useAuth } from "@/features/auth/auth-context";
 import { initials } from "@/lib/utils";
+import { NotificationBell } from "@/features/notifications/notification-bell";
 
 interface AppHeaderProps { onOpenMenu: () => void }
 
@@ -20,6 +21,8 @@ function pageContext(pathname: string) {
   if (pathname === "/teams") return { section: "Administração", title: "Equipes" };
   if (pathname === "/services") return { section: "Administração", title: "Serviços" };
   if (pathname === "/sla-policies") return { section: "Administração", title: "Políticas de SLA" };
+  if (pathname === "/business-calendars") return { section: "Administração", title: "Calendários de atendimento" };
+  if (pathname === "/escalation-policies") return { section: "Administração", title: "Políticas de escalonamento" };
   if (pathname === "/users") return { section: "Administração", title: "Usuários" };
   if (pathname === "/profile") return { section: "Sua conta", title: "Meu perfil" };
   if (pathname === "/settings") return { section: "Sua conta", title: "Configurações" };
@@ -52,6 +55,7 @@ export function AppHeader({ onOpenMenu }: AppHeaderProps) {
         </>}
         {pathname !== "/tickets" && pathname !== "/tickets/new" && <span className="mx-1 hidden h-6 w-px bg-border sm:block" />}
         <ThemeToggle />
+        <NotificationBell />
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
             <button className="flex cursor-pointer items-center gap-2 rounded-xl p-1.5 text-left transition-colors hover:bg-accent sm:gap-3" aria-label="Abrir menu do perfil">

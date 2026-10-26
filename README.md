@@ -4,14 +4,14 @@ Frontend web do OpsPilot, construído com React, TypeScript e Vite. O projeto en
 
 ## Requisitos
 
-- Node.js 20.19 ou superior
+- Node.js 22 LTS recomendado (mínimo 20.19)
 - Backend OpsPilot disponível em `http://localhost:8080` (configurável)
 
 ## Executar localmente
 
 ```bash
 cp .env.example .env.local
-npm install
+npm ci
 npm run dev
 ```
 
@@ -24,7 +24,55 @@ npm run dev       # servidor de desenvolvimento
 npm run lint      # ESLint
 npm test          # testes Vitest/Testing Library
 npm run build     # TypeScript strict + build de produção
+npm run test:e2e  # testes Playwright
 ```
+
+## Integração contínua
+
+O workflow **Frontend CI** é executado em pushes para `main` e pull requests destinados a `main`. Ele usa Node.js 22 LTS, cache do npm e executa, em ordem:
+
+```bash
+npm ci
+npm run lint
+npm test
+npm run build
+```
+
+Qualquer falha interrompe o job. O status pode ser consultado na aba **Actions** do repositório, no workflow `.github/workflows/ci.yml`.
+
+O workflow manual **End-to-end tests** recebe um branch, tag ou commit do backend, inicia PostgreSQL e RabbitMQ, executa a API real e roda o Playwright. Relatório, screenshots, vídeos, traces e log do backend são enviados como artifacts quando disponíveis.
+
+## Testes end-to-end
+
+A suíte em `e2e/` usa Playwright com TypeScript, seletores acessíveis e tenants únicos por teste. Screenshots são gerados em falhas; traces e vídeos são retidos em falhas. Não há `sleep` fixo nos testes.
+
+Os cenários de autenticação, criação e ciclo de tickets, filtros, paginação e isolamento entre tenants usam API e PostgreSQL reais. Perfis de autorização e estados de interface de incidentes/IA usam respostas determinísticas interceptadas no navegador, pois criar esses estados exigiria tokens de convite, correlação assíncrona e um modelo externo. Assim, a suíte de IA nunca depende da saída não determinística do Ollama.
+
+Primeiro, no repositório do backend, configure `.env`, inicie PostgreSQL e RabbitMQ e execute a API com JDK 21:
+
+```bash
+docker compose up -d postgres rabbitmq
+
+set -a
+source .env
+set +a
+
+SPRING_DATASOURCE_URL="jdbc:postgresql://localhost:5432/${POSTGRES_DB}" \
+SPRING_DATASOURCE_USERNAME="${POSTGRES_USER}" \
+SPRING_DATASOURCE_PASSWORD="${POSTGRES_PASSWORD}" \
+SPRING_RABBITMQ_LISTENER_SIMPLE_AUTO_STARTUP=false \
+./mvnw spring-boot:run
+```
+
+Depois, no frontend:
+
+```bash
+npm ci
+npm run test:e2e:install
+npm run test:e2e
+```
+
+O Playwright inicia e encerra o Vite automaticamente. Para apontar para um frontend já iniciado, use `E2E_BASE_URL` e `E2E_SKIP_WEB_SERVER=1`. Os testes não apagam dados nem volumes; cada execução usa nomes e e-mails fictícios únicos.
 
 ## Autenticação e segurança
 
@@ -109,11 +157,22 @@ O endpoint adicional `GET /users` retorna somente dados não sensíveis do tenan
 
 ## Limitações conhecidas do contrato atual
 
-- `GET /tickets` retorna uma lista sem paginação ou filtros; busca, filtros, ordenação e paginação são feitos no cliente sobre o resultado recebido.
-- Não existe endpoint para listar todos os usuários. A seleção e a resolução de nomes de responsáveis usam os membros das equipes, disponíveis apenas aos perfis autorizados pelo backend. Quando o nome não pode ser consultado, a interface mostra um rótulo amigável e nunca apresenta o UUID como nome.
+- `GET /tickets` usa paginação e filtros no servidor. A interface envia `page`, `size`, `search`, `status`, `priority`, `teamId` e `sort`, preservando o isolamento por tenant no backend.
+- `GET /users` lista dados não sensíveis somente para administradores. Para outros perfis, a resolução de nomes de responsáveis usa os membros das equipes disponíveis e mostra um rótulo amigável quando o nome não pode ser consultado.
 - Não existe endpoint em lote para carregar os tickets referenciados pelo RAG. As consultas individuais usam as mesmas chaves de cache dos detalhes dos tickets, evitando downloads repetidos.
 - A análise é criada assincronamente pelo backend. Quando ainda não existe, a interface informa a ausência; não oferece reprocessamento porque esse endpoint não está disponível.
 
 Os comentários internos são filtrados e bloqueados para `CUSTOMER` no backend. A situação de WARNING usa `firstResponseWarningAt` e `resolutionWarningAt`, calculados pela política real de SLA; o histórico de notificações permanece separado da situação atual do prazo.
 
 O dashboard gerencial aceita os filtros reais `from`, `to`, `teamId` e `priority`, mantém o período na URL e restringe o acesso a `ADMIN` e `MANAGER`. Itens administrativos ainda não integrados permanecem desabilitados; não existem páginas ou botões decorativos.
+
+## Demonstração local
+
+Para demonstrar todos os componentes, inicie o backend completo com `docker compose up --build -d`, aguarde os health checks e o download dos modelos do Ollama e execute:
+
+```bash
+npm ci
+npm run dev
+```
+
+Acesse `http://localhost:3000`. Como ainda não existe tela pública de cadastro, crie a primeira organização por `POST /api/v1/organizations` no Swagger do backend (`http://localhost:8080/swagger-ui.html`). Em seguida, faça login com esse administrador e demonstre, nesta ordem: serviço gerenciado, política de SLA, equipes/usuários, criação e acompanhamento de ticket, comentários, indicadores de SLA, análise de IA e incidentes. Use somente dados fictícios de desenvolvimento.

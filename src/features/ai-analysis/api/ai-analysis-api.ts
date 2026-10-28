@@ -13,4 +13,3 @@ export async function acceptTicketAiAnalysis(ticketId: string) {
 export async function rejectTicketAiAnalysis(ticketId: string) {
   return (await apiClient.post<TicketAiAnalysis>(`/tickets/${ticketId}/ai-analysis/reject`)).data;
 }
-export async function retryTicketAiAnalysis(ticketId:string){return(await apiClient.post<TicketAiAnalysis>(`/tickets/${ticketId}/ai-analysis/retry`)).data;}

@@ -20,7 +20,6 @@ import { TicketStatusBadge } from "@/features/tickets/components/ticket-status-b
 import { useManagedServices, useTeamMembers, useTeams, useTicket } from "@/features/tickets/hooks/use-ticket-queries";
 import { formatDate, ticketCode, typeLabels } from "@/features/tickets/lib/ticket-utils";
 import { getErrorMessage, getProblemDetail } from "@/lib/api-client";
-import { TicketAttachments } from "@/features/attachments/ticket-attachments";
 
 export function TicketDetailPage() {
   const { ticketId = "" } = useParams();
@@ -60,7 +59,6 @@ export function TicketDetailPage() {
         <Card><CardHeader className="border-b"><CardTitle className="text-base">Descrição</CardTitle></CardHeader><CardContent className="pt-6"><p className="whitespace-pre-wrap text-sm leading-7 text-slate-600 dark:text-slate-300">{ticket.description}</p>{ticket.resolutionDescription && <div className="mt-6 rounded-xl border border-emerald-200 dark:border-emerald-800/60 bg-emerald-50 dark:bg-emerald-950/40 p-4"><p className="text-xs font-bold uppercase tracking-wider text-emerald-700 dark:text-emerald-300">Solução aplicada</p><p className="mt-2 whitespace-pre-wrap text-sm leading-6 text-emerald-900 dark:text-emerald-200">{ticket.resolutionDescription}</p></div>}</CardContent></Card>
         {canManage ? <TicketActions ticket={ticket} teams={teamsQuery.data || []} members={membersQuery.data || []} canAssign={canAssign} /> : <Card><CardContent className="p-5 text-sm text-slate-500 dark:text-slate-400">Você pode acompanhar e comentar este ticket. Alterações operacionais são realizadas pela equipe de suporte.</CardContent></Card>}
         <AiAnalysisCard ticket={ticket} teams={teamsQuery.data || []} canReview={canManage} />
-        <TicketAttachments ticketId={ticket.id} canDelete={canManage} />
         <TicketSlaAlertHistory ticketId={ticket.id} enabled={canManage} />
         <div className="grid gap-6 2xl:grid-cols-2"><TicketComments ticketId={ticket.id} canUseInternal={canManage} /><TicketHistoryTimeline ticketId={ticket.id} /></div>
       </div>

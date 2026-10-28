@@ -28,8 +28,6 @@ vi.mock("@/features/tickets/components/ticket-comments", () => ({ TicketComments
 vi.mock("@/features/tickets/components/ticket-history-timeline", () => ({ TicketHistoryTimeline: () => <div>Histórico carregado</div> }));
 vi.mock("@/features/ai-analysis/components/ai-analysis-card", () => ({ AiAnalysisCard: () => <div>Análise com IA carregada</div> }));
 vi.mock("@/features/sla/components/ticket-sla-alert-history", () => ({ TicketSlaAlertHistory: () => <div>Alertas de SLA carregados</div> }));
-vi.mock("@/features/attachments/ticket-attachments", () => ({ TicketAttachments: () => <div>Anexos carregados</div> }));
-vi.mock("@/features/tickets/components/ticket-sla-card", () => ({ TicketSlaCard: () => <div>Acordos de SLA</div> }));
 
 function renderPage() {
   return render(<MemoryRouter initialEntries={["/tickets/ticket-1"]}><Routes><Route path="/tickets/:ticketId" element={<TicketDetailPage />} /></Routes></MemoryRouter>);

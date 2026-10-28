@@ -21,8 +21,6 @@ const TeamsPage = lazy(() => import("@/features/admin/pages/teams-page").then((m
 const TeamDetailPage = lazy(() => import("@/features/admin/pages/team-detail-page").then((module) => ({ default: module.TeamDetailPage })));
 const ServicesPage = lazy(() => import("@/features/admin/pages/services-page").then((module) => ({ default: module.ServicesPage })));
 const SlaPoliciesPage = lazy(() => import("@/features/admin/pages/sla-policies-page").then((module) => ({ default: module.SlaPoliciesPage })));
-const BusinessCalendarsPage = lazy(() => import("@/features/admin/pages/business-calendars-page").then((module) => ({ default: module.BusinessCalendarsPage })));
-const EscalationPoliciesPage = lazy(() => import("@/features/admin/pages/escalation-policies-page").then((module) => ({ default: module.EscalationPoliciesPage })));
 const UsersPage = lazy(() => import("@/features/admin/pages/users-page").then((module) => ({ default: module.UsersPage })));
 const ProfilePage = lazy(() => import("@/features/profile/pages/profile-page").then((module) => ({ default: module.ProfilePage })));
 const SettingsPage = lazy(() => import("@/features/settings/pages/settings-page").then((module) => ({ default: module.SettingsPage })));
@@ -65,8 +63,6 @@ export const router = createBrowserRouter([
             { path: "teams/:teamId", element: suspended(<TeamDetailPage />) },
             { path: "services", element: suspended(<ServicesPage />) },
             { path: "sla-policies", element: suspended(<SlaPoliciesPage />) },
-            { path: "business-calendars", element: suspended(<BusinessCalendarsPage />) },
-            { path: "escalation-policies", element: suspended(<EscalationPoliciesPage />) },
           ] },
           { element: <RoleProtectedRoute allowedRoles={["ADMIN"]} />, children: [
             { path: "users", element: suspended(<UsersPage />) },

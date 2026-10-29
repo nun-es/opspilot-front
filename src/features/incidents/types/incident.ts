@@ -10,3 +10,13 @@ export interface IncidentPage { content:Incident[]; number:number; size:number; 
 export interface IncidentSummary { suggested:number; active:number; resolved:number }
 export interface IncidentHistory { id:string; action:string; fieldName:string|null; oldValue:string|null; newValue:string|null; userId:string|null; createdAt:string }
 export interface IncidentFilters { search:string; status:IncidentStatus|"ALL"; severity:IncidentSeverity|"ALL"; sort:"created-desc"|"created-asc"|"severity-desc"; page:number; size:number }
+export interface IncidentContainment {
+ calculatedAt:string;
+ summary:{relatedTickets:number;slaAtRisk:number;slaBreached:number;unassigned:number;critical:number;nextDueAt:string|null};
+ priorities:{ticketId:string;title:string;ticketPriority:TicketPriority;urgency:"HIGH"|"MEDIUM"|"LOW";slaState:"BREACHED"|"RISK"|"ON_TRACK"|"NONE";dueAt:string|null;minutesRemaining:number|null;unassigned:boolean;reason:string}[];
+ hypothesis:{status:"UNCONFIRMED";description:string};
+ analysisStatus:"NOT_REQUESTED"|"READY"|"STALE"|"UNAVAILABLE";
+ analyzedAt:string|null;
+ recommendations:{title:string;description:string;reason:string;uncertainty:string;evidence:{ticketId:string;title:string;kind:"INCIDENT_TICKET"|"HISTORICAL_SOLUTION";similarity:number|null}[]}[];
+ historicalEvidenceStatus:"UNKNOWN"|"NONE"|"FOUND";
+}

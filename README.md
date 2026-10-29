@@ -166,6 +166,10 @@ Os comentários internos são filtrados e bloqueados para `CUSTOMER` no backend.
 
 O dashboard gerencial aceita os filtros reais `from`, `to`, `teamId` e `priority`, mantém o período na URL e restringe o acesso a `ADMIN` e `MANAGER`. Itens administrativos ainda não integrados permanecem desabilitados; não existem páginas ou botões decorativos.
 
+## Copiloto de Contenção
+
+Na página de detalhes do incidente, o painel mostra indicadores e prioridades calculados pelo backend. As recomendações são solicitadas pelo usuário e exibem links para os tickets atuais e casos históricos que as sustentam. Se o modelo estiver indisponível, os indicadores e a ordem dos tickets continuam visíveis. O painel indica quando uma análise ficou desatualizada e permite solicitar outra; o servidor reaproveita o resultado quando o contexto permanece válido.
+
 ## Demonstração local
 
 Para demonstrar todos os componentes, inicie o backend completo com `docker compose up --build -d`, aguarde os health checks e o download dos modelos do Ollama e execute:

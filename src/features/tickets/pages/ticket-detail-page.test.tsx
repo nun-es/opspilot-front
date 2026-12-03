@@ -27,6 +27,7 @@ vi.mock("@/features/tickets/components/ticket-actions", () => ({ TicketActions: 
 vi.mock("@/features/tickets/components/ticket-comments", () => ({ TicketComments: () => <div>Comentários carregados</div> }));
 vi.mock("@/features/tickets/components/ticket-history-timeline", () => ({ TicketHistoryTimeline: () => <div>Histórico carregado</div> }));
 vi.mock("@/features/ai-analysis/components/ai-analysis-card", () => ({ AiAnalysisCard: () => <div>Análise com IA carregada</div> }));
+vi.mock("@/features/attachments/components/ticket-attachments", () => ({ TicketAttachments: () => <div>Anexos carregados</div> }));
 vi.mock("@/features/sla/components/ticket-sla-alert-history", () => ({ TicketSlaAlertHistory: () => <div>Alertas de SLA carregados</div> }));
 
 function renderPage() {

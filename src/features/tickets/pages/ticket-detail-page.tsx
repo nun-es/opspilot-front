@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useAuth } from "@/features/auth/auth-context";
+import { TicketAttachments } from "@/features/attachments/components/ticket-attachments";
 import { AiAnalysisCard } from "@/features/ai-analysis/components/ai-analysis-card";
 import { TicketIncidentCard } from "@/features/incidents/components/ticket-incident-card";
 import { TicketSlaAlertHistory } from "@/features/sla/components/ticket-sla-alert-history";
@@ -60,6 +61,7 @@ export function TicketDetailPage() {
         {canManage ? <TicketActions ticket={ticket} teams={teamsQuery.data || []} members={membersQuery.data || []} canAssign={canAssign} /> : <Card><CardContent className="p-5 text-sm text-slate-500 dark:text-slate-400">Você pode acompanhar e comentar este ticket. Alterações operacionais são realizadas pela equipe de suporte.</CardContent></Card>}
         <AiAnalysisCard ticket={ticket} teams={teamsQuery.data || []} canReview={canManage} />
         <TicketSlaAlertHistory ticketId={ticket.id} enabled={canManage} />
+        <TicketAttachments key={ticket.id} ticketId={ticket.id} />
         <div className="grid gap-6 2xl:grid-cols-2"><TicketComments ticketId={ticket.id} canUseInternal={canManage} /><TicketHistoryTimeline ticketId={ticket.id} /></div>
       </div>
 

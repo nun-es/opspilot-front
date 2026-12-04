@@ -9,7 +9,7 @@ vi.mock("@/features/incidents/hooks/use-incident-queries", () => ({
 import { TicketDetailPage } from "@/features/tickets/pages/ticket-detail-page";
 import { makeTicket, member, service, team } from "@/features/tickets/test/ticket-factories";
 
-const state = vi.hoisted(() => ({ role: "MANAGER", ticket: vi.fn() }));
+const state = vi.hoisted(() => ({ role: "MANAGER", ticket: vi.fn(), attachmentsEnabled: true }));
 
 vi.mock("@/features/auth/auth-context", () => ({
   useAuth: () => ({
@@ -23,6 +23,7 @@ vi.mock("@/features/tickets/hooks/use-ticket-queries", () => ({
   useTeams: () => ({ data: [team] }),
   useTeamMembers: () => ({ data: [member] }),
 }));
+vi.mock("@/features/feature-flags/hooks/use-feature-queries", () => ({ useTicketAttachmentsEnabled: () => state.attachmentsEnabled }));
 vi.mock("@/features/tickets/components/ticket-actions", () => ({ TicketActions: () => <div>Ações operacionais</div> }));
 vi.mock("@/features/tickets/components/ticket-comments", () => ({ TicketComments: () => <div>Comentários carregados</div> }));
 vi.mock("@/features/tickets/components/ticket-history-timeline", () => ({ TicketHistoryTimeline: () => <div>Histórico carregado</div> }));
@@ -37,6 +38,7 @@ function renderPage() {
 describe("TicketDetailPage", () => {
   beforeEach(() => {
     state.role = "MANAGER";
+    state.attachmentsEnabled = true;
     state.ticket.mockReturnValue({ data: makeTicket({ requesterId: "requester-id", resolutionDescription: "Cache invalidado e serviço normalizado." }), isLoading: false, isError: false });
   });
 
@@ -57,5 +59,17 @@ describe("TicketDetailPage", () => {
     renderPage();
     expect(screen.getByText(/alterações operacionais são realizadas pela equipe de suporte/i)).toBeInTheDocument();
     expect(screen.queryByText("Ações operacionais")).not.toBeInTheDocument();
+  });
+
+  it("shows the attachments section when the backend enables it", () => {
+    renderPage();
+    expect(screen.getByText("Anexos carregados")).toBeInTheDocument();
+  });
+
+  it("hides the attachments section when the backend disables it", () => {
+    state.attachmentsEnabled = false;
+    renderPage();
+    expect(screen.getByText("Comentários carregados")).toBeInTheDocument();
+    expect(screen.queryByText("Anexos carregados")).not.toBeInTheDocument();
   });
 });

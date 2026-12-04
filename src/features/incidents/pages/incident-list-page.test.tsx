@@ -10,4 +10,11 @@ describe("IncidentListPage",()=>{beforeEach(()=>{state.incidents.mockReset().moc
  it("renders summary, incident details and backend pagination",async()=>{const user=userEvent.setup();render(<MemoryRouter><IncidentListPage/></MemoryRouter>);expect(screen.getByText("Central de Incidentes")).toBeInTheDocument();expect(screen.getByText("Possível falha em Pagamentos")).toBeInTheDocument();expect(screen.getByText("Nova sugestão")).toBeInTheDocument();await user.click(screen.getByRole("button",{name:"Próxima"}));expect(state.incidents).toHaveBeenLastCalledWith(expect.objectContaining({page:1,size:10}));});
  it("sends status and severity filters to the real query hook",async()=>{const user=userEvent.setup();render(<MemoryRouter><IncidentListPage/></MemoryRouter>);await user.selectOptions(screen.getByLabelText("Filtrar por status"),"CONFIRMED");await user.selectOptions(screen.getByLabelText("Filtrar por severidade"),"CRITICAL");expect(state.incidents).toHaveBeenLastCalledWith(expect.objectContaining({status:"CONFIRMED",severity:"CRITICAL",page:0}));});
  it("shows empty, loading and error states",()=>{state.incidents.mockReturnValue({data:undefined,isLoading:true,isError:false});const loading=render(<MemoryRouter><IncidentListPage/></MemoryRouter>);expect(document.querySelectorAll(".animate-pulse").length).toBeGreaterThan(0);loading.unmount();state.incidents.mockReturnValue({data:makeIncidentPage([]),isLoading:false,isError:false});const empty=render(<MemoryRouter><IncidentListPage/></MemoryRouter>);expect(screen.getByText("Nenhum incidente encontrado")).toBeInTheDocument();empty.unmount();state.incidents.mockReturnValue({isLoading:false,isError:true,error:new Error("fail"),refetch:vi.fn()});render(<MemoryRouter><IncidentListPage/></MemoryRouter>);expect(screen.getByText("Não foi possível carregar os incidentes")).toBeInTheDocument();});
+ it("keeps the selected page after the search debounce window",async()=>{
+  const user=userEvent.setup();
+  render(<MemoryRouter><IncidentListPage/></MemoryRouter>);
+  await user.click(screen.getByRole("button",{name:"Próxima"}));
+  await new Promise(resolve=>setTimeout(resolve,450));
+  expect(state.incidents).toHaveBeenLastCalledWith(expect.objectContaining({page:1,size:10}));
+ });
 });

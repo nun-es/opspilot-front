@@ -18,7 +18,7 @@ const PAGE_SIZE=10;
 export function IncidentListPage(){
  useIncidentStream();
  const [draft,setDraft]=useState("");const [filters,setFilters]=useState<IncidentFilters>({search:"",status:"ALL",severity:"ALL",sort:"created-desc",page:0,size:PAGE_SIZE});
- useEffect(()=>{const timer=window.setTimeout(()=>setFilters(f=>({...f,search:draft,page:0})),300);return()=>clearTimeout(timer)},[draft]);
+ useEffect(()=>{const timer=window.setTimeout(()=>setFilters(f=>f.search===draft?f:{...f,search:draft,page:0}),300);return()=>clearTimeout(timer)},[draft]);
  const query=useIncidents(filters);const summary=useIncidentSummary();
  return <div className="mx-auto max-w-[1450px] space-y-6 animate-fade-up">
   <div className="page-heading"><div><p className="page-eyebrow">AIOps</p><div className="page-title-row"><h1 className="page-title">Central de Incidentes</h1><PageInfoPopover {...pageInfo.incidents} /></div><p className="page-description">Sugestões de problemas operacionais compartilhados, sempre sujeitas à validação humana.</p></div></div>

@@ -45,6 +45,24 @@ describe("TicketActions", () => {
     expect(mutations.team).toHaveBeenCalledWith(team.id);
   });
 
+  it("asks in a dialog before cancelling a ticket", async () => {
+    const user = userEvent.setup();
+    const nativeConfirm = vi.spyOn(window, "confirm");
+    renderActions();
+    const applyStatus = () => user.click(within(screen.getByLabelText("Alterar status").parentElement!.parentElement!).getByRole("button", { name: "Aplicar" }));
+
+    await user.selectOptions(screen.getByLabelText("Alterar status"), "CANCELLED");
+    await applyStatus();
+    expect(mutations.status).not.toHaveBeenCalled();
+    await user.click(within(screen.getByRole("dialog")).getByRole("button", { name: "Cancelar" }));
+    expect(mutations.status).not.toHaveBeenCalled();
+
+    await applyStatus();
+    await user.click(within(screen.getByRole("dialog")).getByRole("button", { name: "Cancelar ticket" }));
+    expect(mutations.status).toHaveBeenCalledWith("CANCELLED");
+    expect(nativeConfirm).not.toHaveBeenCalled();
+  });
+
   it("assigns an eligible member of the current team", async () => {
     const user = userEvent.setup();
     renderActions(makeTicket({ teamId: team.id, assignedUserId: null }));

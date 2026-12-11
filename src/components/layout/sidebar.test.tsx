@@ -1,4 +1,4 @@
-import { render, screen } from "@testing-library/react";
+import { render, screen, within } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
@@ -36,6 +36,14 @@ describe("Sidebar permissions", () => {
     expect(screen.queryByText("Alertas de SLA")).not.toBeInTheDocument();
     expect(screen.queryByRole("link", { name: /Acme Tecnologia/i })).not.toBeInTheDocument();
     expect(screen.getByRole("link", { name: "Configurações" })).toHaveAttribute("href", "/settings");
+  });
+
+  it("lists incidents with the other operational areas", () => {
+    state.user = makeUser(["AGENT"]);
+    render(<MemoryRouter><Sidebar /></MemoryRouter>);
+    const operations = screen.getByRole("group", { name: "Operação" });
+    expect(within(operations).getByRole("link", { name: "Incidentes" })).toHaveAttribute("href", "/incidents");
+    expect(screen.queryByRole("group", { name: "Administração" })).not.toBeInTheDocument();
   });
 
   it("shows management resources but not users to managers", () => {

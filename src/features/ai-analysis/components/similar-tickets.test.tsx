@@ -21,7 +21,9 @@ describe("SimilarTickets", () => {
   it("renders empty and inaccessible reference states", () => {
     referenced.mockReturnValue([]);
     const { rerender } = render(<MemoryRouter><SimilarTickets ticketIds={[]} /></MemoryRouter>);
-    expect(screen.getByText("Nenhuma referência semelhante utilizada")).toBeInTheDocument();
+    const emptyState = screen.getByText("Nenhuma referência semelhante utilizada").parentElement!;
+    // A fixed white background turned into a bright box in the dark themes.
+    expect(emptyState.className).not.toMatch(/\bbg-white/);
     referenced.mockReturnValue([{ data: undefined, isLoading: false, isError: true }]);
     rerender(<MemoryRouter><SimilarTickets ticketIds={["hidden"]} /></MemoryRouter>);
     expect(screen.getByText(/não está disponível para o seu perfil/i)).toBeInTheDocument();

@@ -3,12 +3,14 @@ import { Link, NavLink } from "react-router-dom";
 
 import { Brand } from "@/components/brand/brand-mark";
 import { navigationItems, roleLabels, type NavigationItem } from "@/components/layout/navigation";
+import { useId } from "react";
+
 import { useAuth } from "@/features/auth/auth-context";
 import { cn, initials } from "@/lib/utils";
 
 interface SidebarProps { onNavigate?: () => void }
 
-const operations = ["/dashboard", "/tickets", "/sla-alerts"];
+const operations = ["/dashboard", "/tickets", "/incidents", "/sla-alerts"];
 
 export function Sidebar({ onNavigate }: SidebarProps) {
   const { user } = useAuth();
@@ -52,11 +54,12 @@ export function Sidebar({ onNavigate }: SidebarProps) {
 }
 
 function NavGroup({ title, items, onNavigate }: { title: string; items: NavigationItem[]; onNavigate?: () => void }) {
+  const titleId = useId();
   if (!items.length) return null;
 
   return (
-    <div>
-      <p className="mb-2 px-3 text-[10px] font-bold uppercase tracking-[0.19em] text-slate-500">{title}</p>
+    <div role="group" aria-labelledby={titleId}>
+      <p id={titleId} className="mb-2 px-3 text-[10px] font-bold uppercase tracking-[0.19em] text-slate-500">{title}</p>
       <div className="space-y-1">
         {items.map((item) => {
           const Icon = item.icon;

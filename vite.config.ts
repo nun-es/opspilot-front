@@ -3,6 +3,8 @@ import { defineConfig, loadEnv } from "vite";
 import react from "@vitejs/plugin-react";
 import tailwindcss from "@tailwindcss/vite";
 
+const nodeMajor = Number(process.versions.node.split(".")[0]);
+
 export default defineConfig(({ mode }) => {
   const env = loadEnv(mode, process.cwd(), "");
 
@@ -23,6 +25,8 @@ export default defineConfig(({ mode }) => {
     test: {
       include: ["src/**/*.test.{ts,tsx}"],
       maxWorkers: 4,
+      // Node 25+ ships its own global localStorage, which hides jsdom's storage in tests.
+      execArgv: nodeMajor >= 25 ? ["--no-experimental-webstorage"] : [],
       environment: "jsdom",
       setupFiles: "./src/test/setup.ts",
       css: true,

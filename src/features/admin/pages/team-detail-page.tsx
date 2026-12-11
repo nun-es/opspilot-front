@@ -8,7 +8,7 @@ import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { useToast } from "@/components/ui/toast";
 import { AdminPageState } from "@/features/admin/components/admin-page-state";
-import { ConfirmActionDialog } from "@/features/admin/components/confirm-action-dialog";
+import { ConfirmActionDialog } from "@/components/ui/confirm-action-dialog";
 import { TeamMemberPicker } from "@/features/admin/components/team-member-picker";
 import { useAddTeamMember, useAdminTeam, useAdminTeamMembers, useAdminTeams, useOrganizationUsers, useRemoveTeamMember } from "@/features/admin/hooks/use-admin-queries";
 import { useAuth } from "@/features/auth/auth-context";

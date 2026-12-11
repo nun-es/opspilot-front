@@ -1,4 +1,4 @@
-import { render, screen } from "@testing-library/react";
+import { render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
@@ -64,15 +64,16 @@ describe("AiAnalysisCard", () => {
 
   it("confirms acceptance and rejection before mutating", async () => {
     const user = userEvent.setup();
-    const confirm = vi.spyOn(window, "confirm").mockReturnValue(true);
+    const nativeConfirm = vi.spyOn(window, "confirm");
     renderCard();
     await user.click(screen.getByRole("button", { name: "Aplicar sugestões" }));
     expect(screen.getByText(/prioridade podem recalcular os prazos/i)).toBeInTheDocument();
     await user.click(screen.getByRole("button", { name: "Confirmar aplicação" }));
     expect(state.accept).toHaveBeenCalledOnce();
     await user.click(screen.getByRole("button", { name: "Rejeitar sugestões" }));
-    expect(confirm).toHaveBeenCalledOnce();
+    expect(state.reject).not.toHaveBeenCalled();
+    await user.click(within(screen.getByRole("dialog")).getByRole("button", { name: "Rejeitar sugestões" }));
     expect(state.reject).toHaveBeenCalledOnce();
-    confirm.mockRestore();
+    expect(nativeConfirm).not.toHaveBeenCalled();
   });
 });

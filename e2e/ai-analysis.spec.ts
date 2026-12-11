@@ -49,12 +49,12 @@ for (const [status, message] of [["PENDING", "Análise em processamento"], ["FAI
 
 test("apresenta sugestões, ações e referências e permite rejeitar", async ({ page }) => {
   await mockDetail(page, "COMPLETED");
-  page.on("dialog", (dialog) => dialog.accept());
   await page.goto(`/tickets/${ids.ticket}`);
   await expect(page.getByText("A falha coincide com incidentes anteriores no gateway.")).toBeVisible();
   await expect(page.getByText("Verificar a fila de pagamentos")).toBeVisible();
   await expect(page.getByRole("link", { name: "Visualizar referência" })).toBeVisible();
   await page.getByRole("button", { name: "Rejeitar sugestões" }).click();
+  await page.getByRole("dialog", { name: "Rejeitar as sugestões?" }).getByRole("button", { name: "Rejeitar sugestões" }).click();
   await expect(page.getByText("Sugestões rejeitadas", { exact: true }).first()).toBeVisible();
 });
 

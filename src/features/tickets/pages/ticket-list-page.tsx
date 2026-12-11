@@ -1,8 +1,8 @@
 import { pageInfo } from "@/components/layout/page-info";
 import { PageInfoPopover } from "@/components/layout/page-info-popover";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { CircleAlert, Plus, RotateCw, Search, SlidersHorizontal } from "lucide-react";
-import { Link } from "react-router-dom";
+import { Link, useNavigate, useSearchParams } from "react-router-dom";
 
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
@@ -11,21 +11,43 @@ import { Select } from "@/components/ui/select";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useAuth } from "@/features/auth/auth-context";
 import { TicketTable } from "@/features/tickets/components/ticket-table";
+import { defaultTicketFilters, ticketListFromSearch, ticketListToSearch } from "@/features/tickets/lib/ticket-list-url";
 import { priorityLabels, statusLabels, type TicketFilters } from "@/features/tickets/lib/ticket-utils";
 import { useAllTeamMembers, useManagedServices, useTeams, useTickets } from "@/features/tickets/hooks/use-ticket-queries";
 import { ticketPriorities, ticketStatuses } from "@/features/tickets/types/ticket";
 import { getErrorMessage } from "@/lib/api-client";
 
 const PAGE_SIZE = 10;
-const initialFilters: TicketFilters = { search: "", status: "ALL", priority: "ALL", teamId: "", sort: "created-desc" };
 
 export function TicketListPage() {
   const { hasAnyRole } = useAuth();
   const canListTeams = hasAnyRole("ADMIN", "MANAGER");
-  const [filters, setFilters] = useState<TicketFilters>(initialFilters);
-  const [search, setSearch] = useState("");
-  const [page, setPage] = useState(0);
+  const [searchParams] = useSearchParams();
+  const navigate = useNavigate();
+  const [initial] = useState(() => ticketListFromSearch(searchParams));
+  const [filters, setFilters] = useState<TicketFilters>(initial.filters);
+  const [search, setSearch] = useState(initial.filters.search);
+  const [page, setPage] = useState(initial.page);
   useEffect(() => { const timer = window.setTimeout(() => setSearch(filters.search), 300); return () => window.clearTimeout(timer); }, [filters.search]);
+
+  // The URL keeps filters and page, so going back from a ticket restores the list. `urlQuery` holds the last
+  // query this page wrote: a different one means an outside navigation (e.g. the sidebar link), which wins.
+  const urlQuery = useRef(searchParams.toString());
+  useEffect(() => {
+    const current = searchParams.toString();
+    if (current === urlQuery.current) return;
+    urlQuery.current = current;
+    const next = ticketListFromSearch(searchParams);
+    setFilters(next.filters);
+    setSearch(next.filters.search);
+    setPage(next.page);
+  }, [searchParams]);
+  useEffect(() => {
+    const next = ticketListToSearch({ ...filters, search }, page).toString();
+    if (next === urlQuery.current) return;
+    urlQuery.current = next;
+    navigate({ search: next ? `?${next}` : "" }, { replace: true });
+  }, [filters, search, page, navigate]);
   const ticketsQuery = useTickets({ ...filters, search, page, size: PAGE_SIZE });
   useEffect(() => {
     if (ticketsQuery.data && !ticketsQuery.isPlaceholderData && page > 0 && page >= ticketsQuery.data.totalPages) {
@@ -56,7 +78,7 @@ export function TicketListPage() {
         <Select aria-label="Ordenar tickets" value={filters.sort} onChange={(event) => updateFilter("sort", event.target.value as TicketFilters["sort"])}><option value="created-desc">Mais recentes</option><option value="created-asc">Mais antigos</option><option value="priority-desc">Maior prioridade</option><option value="priority-asc">Menor prioridade</option></Select>
       </div></div>
 
-      {ticketsQuery.isLoading || servicesQuery.isLoading || !result && !ticketsQuery.isError ? <TicketListSkeleton /> : ticketsQuery.isError ? <div className="flex flex-col items-center px-6 py-16 text-center"><CircleAlert className="h-9 w-9 text-red-500 dark:text-red-400" /><h3 className="mt-4 font-bold text-slate-800 dark:text-slate-200">Não foi possível carregar os tickets</h3><p className="mt-1 max-w-md text-sm text-slate-500 dark:text-slate-400">{getErrorMessage(ticketsQuery.error)}</p><Button variant="outline" size="sm" className="mt-5" onClick={() => void ticketsQuery.refetch()}><RotateCw className="h-4 w-4" /> Tentar novamente</Button></div> : <TicketTable tickets={visible} serviceNames={serviceNames} teamNames={teamNames} assigneeNames={assigneeNames} hasFilters={hasFilters} onClearFilters={() => { setFilters(initialFilters); setSearch(""); setPage(0); }} />}
+      {ticketsQuery.isLoading || servicesQuery.isLoading || !result && !ticketsQuery.isError ? <TicketListSkeleton /> : ticketsQuery.isError ? <div className="flex flex-col items-center px-6 py-16 text-center"><CircleAlert className="h-9 w-9 text-red-500 dark:text-red-400" /><h3 className="mt-4 font-bold text-slate-800 dark:text-slate-200">Não foi possível carregar os tickets</h3><p className="mt-1 max-w-md text-sm text-slate-500 dark:text-slate-400">{getErrorMessage(ticketsQuery.error)}</p><Button variant="outline" size="sm" className="mt-5" onClick={() => void ticketsQuery.refetch()}><RotateCw className="h-4 w-4" /> Tentar novamente</Button></div> : <TicketTable tickets={visible} serviceNames={serviceNames} teamNames={teamNames} assigneeNames={assigneeNames} hasFilters={hasFilters} onClearFilters={() => { setFilters(defaultTicketFilters); setSearch(""); setPage(0); }} />}
 
       {!ticketsQuery.isLoading && !ticketsQuery.isError && result && result.totalElements > 0 && <div className="flex flex-col items-center justify-between gap-3 border-t bg-slate-50/60 dark:bg-slate-800/60 px-5 py-3 sm:flex-row"><p className="text-xs text-slate-500 dark:text-slate-400">Exibindo {result.number * result.size + 1}–{result.number * result.size + result.content.length} de {result.totalElements} tickets</p><div className="flex items-center gap-2"><Button variant="outline" size="sm" disabled={page === 0 || ticketsQuery.isPlaceholderData} onClick={() => setPage((value) => value - 1)}>Anterior</Button><span className="px-2 text-xs font-semibold text-slate-600 dark:text-slate-300">{result.number + 1} / {result.totalPages}</span><Button variant="outline" size="sm" disabled={result.last || ticketsQuery.isPlaceholderData} onClick={() => setPage((value) => value + 1)}>Próxima</Button></div></div>}
     </Card>

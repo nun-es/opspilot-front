@@ -1,8 +1,9 @@
 import { render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { MemoryRouter } from "react-router-dom";
+import { MemoryRouter, Route, Routes, useLocation } from "react-router-dom";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
+import { listBackTo } from "@/lib/list-back-to";
 import { TicketListPage } from "@/features/tickets/pages/ticket-list-page";
 import { makeTicket, member, service, team } from "@/features/tickets/test/ticket-factories";
 
@@ -18,7 +19,11 @@ vi.mock("@/features/tickets/hooks/use-ticket-queries", () => ({
   useAllTeamMembers: hookState.members,
 }));
 
-function renderPage() { return render(<MemoryRouter><TicketListPage /></MemoryRouter>); }
+function LocationProbe() { const location = useLocation(); return <output data-testid="location">{location.pathname + location.search}</output>; }
+function DetailProbe() { return <output data-testid="back-to">{listBackTo(useLocation().state, "/tickets")}</output>; }
+function renderPage(path = "/tickets") {
+  return render(<MemoryRouter initialEntries={[path]}><Routes><Route path="/tickets" element={<><TicketListPage /><LocationProbe /></>} /><Route path="/tickets/:ticketId" element={<DetailProbe />} /></Routes></MemoryRouter>);
+}
 
 describe("TicketListPage", () => {
   beforeEach(() => {
@@ -39,6 +44,30 @@ describe("TicketListPage", () => {
     expect(hookState.tickets).toHaveBeenLastCalledWith(expect.objectContaining({ page: 1, size: 10 }));
     await user.selectOptions(screen.getByLabelText("Filtrar por status"), "RESOLVED");
     expect(hookState.tickets).toHaveBeenLastCalledWith(expect.objectContaining({ page: 0, status: "RESOLVED" }));
+  });
+
+  it("restores filters and page from the URL", () => {
+    renderPage("/tickets?status=RESOLVED&priority=LOW&page=2");
+    expect(hookState.tickets).toHaveBeenLastCalledWith(expect.objectContaining({ page: 1, status: "RESOLVED", priority: "LOW" }));
+    expect(screen.getByLabelText("Filtrar por status")).toHaveValue("RESOLVED");
+  });
+
+  it("keeps filters and page in the URL so they survive leaving the list", async () => {
+    const user = userEvent.setup();
+    renderPage();
+    await user.selectOptions(screen.getByLabelText("Filtrar por prioridade"), "HIGH");
+    await user.click(screen.getByRole("button", { name: "Próxima" }));
+    expect(screen.getByTestId("location")).toHaveTextContent("/tickets?priority=HIGH&page=2");
+
+    await user.type(screen.getByLabelText("Buscar tickets"), "pix");
+    await waitFor(() => expect(screen.getByTestId("location")).toHaveTextContent("/tickets?q=pix&priority=HIGH"));
+  });
+
+  it("opens a ticket remembering the filtered list to return to", async () => {
+    const user = userEvent.setup();
+    renderPage("/tickets?status=RESOLVED");
+    await user.click(screen.getAllByRole("link", { name: /Acesso ao portal/ })[0]);
+    expect(screen.getByTestId("back-to")).toHaveTextContent("/tickets?status=RESOLVED");
   });
 
   it("renders loading and retryable error states", () => {

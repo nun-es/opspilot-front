@@ -7,7 +7,7 @@ import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { AdminPageHeader } from "@/features/admin/components/admin-page-header";
 import { AdminPageState } from "@/features/admin/components/admin-page-state";
-import { ConfirmActionDialog } from "@/features/admin/components/confirm-action-dialog";
+import { ConfirmActionDialog } from "@/components/ui/confirm-action-dialog";
 import { TeamFormDialog } from "@/features/admin/components/team-form-dialog";
 import { useCreateTeam, useDeleteTeam, useAdminTeamMembers, useAdminTeams, useUpdateTeam } from "@/features/admin/hooks/use-admin-queries";
 import type { TeamFormData } from "@/features/admin/schemas/admin-schemas";

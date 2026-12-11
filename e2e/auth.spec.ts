@@ -8,7 +8,7 @@ test("faz login com credenciais válidas", async ({ page, account }) => {
 test("rejeita credenciais inválidas", async ({ page, account }) => {
   await page.goto("/login");
   await page.getByLabel("E-mail").fill(account.email);
-  await page.getByLabel("Senha").fill("senha-incorreta");
+  await page.getByLabel("Senha", { exact: true }).fill("senha-incorreta");
   await page.getByRole("button", { name: /Entrar/ }).click();
   await expect(page.getByRole("alert")).toContainText("E-mail ou senha incorretos");
   await expect(page).toHaveURL(/\/login$/);

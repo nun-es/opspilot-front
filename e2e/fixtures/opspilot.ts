@@ -50,17 +50,14 @@ export async function createAccount(request: APIRequestContext, suffix: string):
   expect(service.status(), await service.text()).toBe(201);
   const { id: serviceId } = await service.json() as { id: string };
 
-  const sla = await request.post("/api/v1/sla-policies", {
-    headers,
-    data: {
-      managedServiceId: serviceId,
-      name: `SLA alta ${suffix}`,
-      priority: "HIGH",
-      firstResponseMinutes: 60,
-      resolutionMinutes: 480,
-    },
-  });
-  expect(sla.status(), await sla.text()).toBe(201);
+  // The tickets flow creates a HIGH ticket and raises it to CRITICAL; each priority needs its own SLA policy.
+  for (const [priority, label, firstResponseMinutes, resolutionMinutes] of [["HIGH", "alta", 60, 480], ["CRITICAL", "crítica", 15, 240]] as const) {
+    const sla = await request.post("/api/v1/sla-policies", {
+      headers,
+      data: { managedServiceId: serviceId, name: `SLA ${label} ${suffix}`, priority, firstResponseMinutes, resolutionMinutes },
+    });
+    expect(sla.status(), await sla.text()).toBe(201);
+  }
 
   return { email, password, token, tenantId: created.organization.id, serviceId, serviceName };
 }
@@ -68,7 +65,7 @@ export async function createAccount(request: APIRequestContext, suffix: string):
 export async function loginThroughUi(page: Page, account: Pick<E2eAccount, "email" | "password">) {
   await page.goto("/login");
   await page.getByLabel("E-mail").fill(account.email);
-  await page.getByLabel("Senha").fill(account.password);
+  await page.getByLabel("Senha", { exact: true }).fill(account.password);
   await page.getByRole("button", { name: /Entrar/ }).click();
   await expect(page).toHaveURL(/\/$/);
 }

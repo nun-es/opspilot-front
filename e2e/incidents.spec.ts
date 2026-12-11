@@ -33,9 +33,13 @@ const incident = {
 };
 
 async function commonRoutes(page: import("@playwright/test").Page) {
+  // Fallback for API calls a spec does not mock (registered first, so specific routes win). Without it they reach
+  // the real API with the mocked token, get 401 and log the session out.
+  await page.route("**/api/v1/**", (route) => route.fulfill({ status: 404, contentType: "application/problem+json", body: JSON.stringify({ status: 404, title: "Not mocked" }) }));
   await mockSession(page, "ADMIN");
   await page.route("**/api/v1/incidents/stream", (route) => route.fulfill({ status: 200, contentType: "text/event-stream", body: "" }));
   await page.route("**/api/v1/incidents/summary", (route) => json(route, { suggested: 1, active: 1, resolved: 0 }));
+  await page.route(/\/api\/v1\/tickets\?.*/, (route) => json(route, emptyPage()));
 }
 
 test("mostra carregamento e ausência de incidentes", async ({ page }) => {

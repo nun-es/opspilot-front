@@ -2,6 +2,8 @@
 
 Frontend web do OpsPilot, construído com React, TypeScript e Vite. O projeto entrega autenticação JWT, gestão de tickets, análise assistida por IA/RAG, monitoramento de SLA, dashboard gerencial e administração do workspace integrados ao backend.
 
+**Versão atual:** [v1.0.0](https://github.com/nun-es/opspilot-front/releases/tag/v1.0.0), integrada à [OpsPilot API v1.0.0](https://github.com/nun-es/opspilot-api/releases/tag/v1.0.0).
+
 ## Requisitos
 
 - Node.js 22 LTS recomendado (mínimo 20.19); a versão usada no CI está fixada em `.nvmrc` (`nvm use`)

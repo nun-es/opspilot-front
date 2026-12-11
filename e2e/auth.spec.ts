@@ -2,6 +2,7 @@ import { createAccount, expect, loginThroughUi, test } from "./fixtures/opspilot
 
 test("faz login com credenciais válidas", async ({ page, account }) => {
   await loginThroughUi(page, account);
+  await page.getByRole("button", { name: "Abrir menu do perfil" }).click();
   await expect(page.getByText(account.email)).toBeVisible();
 });
 

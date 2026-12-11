@@ -13,7 +13,7 @@ test("cria, lista, filtra, pagina, atualiza, comenta e resolve um ticket", async
   await page.getByLabel("Prioridade").selectOption("HIGH");
   await page.getByRole("combobox", { name: "Serviço gerenciado" }).click();
   await page.getByRole("option", { name: account.serviceName }).click();
-  await page.getByRole("button", { name: /Criar ticket/ }).click();
+  await page.getByRole("button", { name: "Criar ticket", exact: true }).click();
 
   await expect(page).toHaveURL(/\/tickets\/[0-9a-f-]+$/);
   await expect(page.getByRole("heading", { name: title })).toBeVisible();

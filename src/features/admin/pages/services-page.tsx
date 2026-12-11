@@ -9,7 +9,7 @@ import { Select } from "@/components/ui/select";
 import { useToast } from "@/components/ui/toast";
 import { AdminPageHeader } from "@/features/admin/components/admin-page-header";
 import { AdminPageState } from "@/features/admin/components/admin-page-state";
-import { ConfirmActionDialog } from "@/features/admin/components/confirm-action-dialog";
+import { ConfirmActionDialog } from "@/components/ui/confirm-action-dialog";
 import { ServiceFormDialog } from "@/features/admin/components/service-form-dialog";
 import { useAdminServices, useCreateService, useDeleteService, useUpdateService, useUpdateServiceStatus } from "@/features/admin/hooks/use-admin-queries";
 import { serviceStatusLabels } from "@/features/admin/lib/admin-utils";

@@ -31,8 +31,8 @@ vi.mock("@/features/ai-analysis/components/ai-analysis-card", () => ({ AiAnalysi
 vi.mock("@/features/attachments/components/ticket-attachments", () => ({ TicketAttachments: () => <div>Anexos carregados</div> }));
 vi.mock("@/features/sla/components/ticket-sla-alert-history", () => ({ TicketSlaAlertHistory: () => <div>Alertas de SLA carregados</div> }));
 
-function renderPage() {
-  return render(<MemoryRouter initialEntries={["/tickets/ticket-1"]}><Routes><Route path="/tickets/:ticketId" element={<TicketDetailPage />} /></Routes></MemoryRouter>);
+function renderPage(state?: unknown) {
+  return render(<MemoryRouter initialEntries={[{ pathname: "/tickets/ticket-1", state }]}><Routes><Route path="/tickets/:ticketId" element={<TicketDetailPage />} /></Routes></MemoryRouter>);
 }
 
 describe("TicketDetailPage", () => {
@@ -52,6 +52,11 @@ describe("TicketDetailPage", () => {
     expect(screen.getByText("Cache invalidado e serviço normalizado.")).toBeInTheDocument();
     expect(screen.getByText("Ações operacionais")).toBeInTheDocument();
     expect(screen.queryByText(member.userId)).not.toBeInTheDocument();
+  });
+
+  it("goes back to the filtered list the ticket was opened from", () => {
+    renderPage({ backTo: "/tickets?status=OPEN&page=2" });
+    expect(screen.getByRole("link", { name: /voltar para tickets/i })).toHaveAttribute("href", "/tickets?status=OPEN&page=2");
   });
 
   it("limits customers to tracking and comments", () => {

@@ -3,6 +3,7 @@ import { CheckCircle2, ShieldAlert } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { ConfirmActionDialog } from "@/components/ui/confirm-action-dialog";
 import { Label } from "@/components/ui/label";
 import { Select } from "@/components/ui/select";
 import { Spinner } from "@/components/ui/spinner";
@@ -25,6 +26,7 @@ export function TicketActions({ ticket, teams, members, canAssign }: TicketActio
   const [teamId, setTeamId] = useState(ticket.teamId || "");
   const [userId, setUserId] = useState(ticket.assignedUserId || "");
   const [resolveOpen, setResolveOpen] = useState(false);
+  const [terminalStatus, setTerminalStatus] = useState<"CLOSED" | "CANCELLED" | null>(null);
   const [resolveError, setResolveError] = useState<string>();
   const [editError, setEditError] = useState<string>();
   const updateMutation = useUpdateTicket(ticket.id);
@@ -41,10 +43,13 @@ export function TicketActions({ ticket, teams, members, canAssign }: TicketActio
 
   const saveEdit = async (data: UpdateTicketFormData) => { setEditError(undefined); try { await updateMutation.mutateAsync(data); success("Informações atualizadas"); return true; } catch (error) { setEditError(getErrorMessage(error)); return false; } };
   const savePriority = async () => { if (priority === ticket.priority) return; try { await priorityMutation.mutateAsync(priority); success("Prioridade atualizada"); } catch (error) { failure(error); } };
-  const saveStatus = async () => {
+  const applyStatus = async (next: TicketStatus) => {
+    try { await statusMutation.mutateAsync(next); setTerminalStatus(null); success("Status atualizado"); } catch (error) { failure(error); }
+  };
+  const saveStatus = () => {
     if (!status) return;
-    if (["CLOSED", "CANCELLED"].includes(status) && !window.confirm(`Confirma a alteração do status para ${statusLabels[status]}?`)) return;
-    try { await statusMutation.mutateAsync(status); success("Status atualizado"); } catch (error) { failure(error); }
+    if (status === "CLOSED" || status === "CANCELLED") { setTerminalStatus(status); return; }
+    void applyStatus(status);
   };
   const saveTeam = async () => { if (!teamId || teamId === ticket.teamId) return; try { await teamMutation.mutateAsync(teamId); success("Equipe atualizada"); } catch (error) { failure(error); } };
   const saveUser = async () => { if (!userId || userId === ticket.assignedUserId) return; try { await userMutation.mutateAsync(userId); success("Responsável atualizado"); } catch (error) { failure(error); } };
@@ -57,6 +62,7 @@ export function TicketActions({ ticket, teams, members, canAssign }: TicketActio
     {canAssign && <ActionField label="Equipe"><div className="flex gap-2"><Select aria-label="Equipe" value={teamId} onChange={(event) => setTeamId(event.target.value)} disabled={teamMutation.isPending}><option value="">Selecione</option>{teams.map((team) => <option key={team.id} value={team.id}>{team.name}</option>)}</Select><Button aria-label="Salvar equipe" variant="outline" onClick={() => void saveTeam()} disabled={teamMutation.isPending || !teamId || teamId === ticket.teamId}>{teamMutation.isPending ? <Spinner /> : "Salvar"}</Button></div></ActionField>}
     {canAssign && ticket.teamId && <ActionField label="Responsável"><div className="flex gap-2"><Select aria-label="Responsável" value={userId} onChange={(event) => setUserId(event.target.value)} disabled={userMutation.isPending}><option value="">Selecione</option>{members.map((member) => <option key={member.userId} value={member.userId}>{member.userName}</option>)}</Select><Button aria-label="Salvar responsável" variant="outline" onClick={() => void saveUser()} disabled={userMutation.isPending || !userId || userId === ticket.assignedUserId}>{userMutation.isPending ? <Spinner /> : "Salvar"}</Button></div>{!members.length && <p className="mt-1.5 text-xs text-amber-700 dark:text-amber-300">A equipe não possui membros elegíveis.</p>}</ActionField>}</div>}
     <div className="grid gap-4 border-t pt-5 sm:grid-cols-[1fr_auto] sm:items-end"><ActionField label="Alterar status"><div className="flex gap-2"><Select aria-label="Alterar status" value={status} onChange={(event) => setStatus(event.target.value as TicketStatus)} disabled={!transitions.length || statusMutation.isPending}>{!transitions.length && <option value="">Sem transições disponíveis</option>}{transitions.map((item) => <option key={item} value={item}>{statusLabels[item]}</option>)}</Select><Button variant="outline" onClick={() => void saveStatus()} disabled={!status || statusMutation.isPending}>{statusMutation.isPending ? <Spinner /> : "Aplicar"}</Button></div></ActionField>{isEditable && <Button onClick={() => setResolveOpen(true)} className="bg-emerald-600 hover:bg-emerald-700"><CheckCircle2 className="h-4 w-4" /> Resolver ticket</Button>}</div>
+    {terminalStatus && <ConfirmActionDialog open onOpenChange={(open) => { if (!open) setTerminalStatus(null); }} title={terminalStatus === "CLOSED" ? "Fechar o ticket?" : "Cancelar o ticket?"} description={`O status passa para ${statusLabels[terminalStatus]} e o ticket deixa de aceitar novas alterações.`} confirmLabel={terminalStatus === "CLOSED" ? "Fechar ticket" : "Cancelar ticket"} variant={terminalStatus === "CANCELLED" ? "destructive" : "default"} pending={statusMutation.isPending} onConfirm={() => void applyStatus(terminalStatus)} />}
     <ResolveTicketDialog open={resolveOpen} onOpenChange={setResolveOpen} isPending={resolveMutation.isPending} error={resolveError} onConfirm={confirmResolve} />
   </CardContent></Card>;
 }

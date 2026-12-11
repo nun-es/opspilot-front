@@ -8,7 +8,7 @@ import { Card } from "@/components/ui/card";
 import { useToast } from "@/components/ui/toast";
 import { AdminPageHeader } from "@/features/admin/components/admin-page-header";
 import { AdminPageState } from "@/features/admin/components/admin-page-state";
-import { ConfirmActionDialog } from "@/features/admin/components/confirm-action-dialog";
+import { ConfirmActionDialog } from "@/components/ui/confirm-action-dialog";
 import { SlaPolicyFormDialog } from "@/features/admin/components/sla-policy-form-dialog";
 import { useAdminServices, useCreateSlaPolicy, useDeleteSlaPolicy, useSlaPolicies, useUpdateSlaPolicy } from "@/features/admin/hooks/use-admin-queries";
 import { formatDuration } from "@/features/admin/lib/admin-utils";

@@ -14,6 +14,8 @@ function pageContext(pathname: string) {
   if (pathname === "/tickets/new") return { section: "Tickets", title: "Novo ticket" };
   if (pathname.startsWith("/tickets/")) return { section: "Tickets", title: "Detalhes do ticket" };
   if (pathname === "/tickets") return { section: "Operação", title: "Tickets" };
+  if (pathname.startsWith("/incidents/")) return { section: "Incidentes", title: "Detalhes do incidente" };
+  if (pathname === "/incidents") return { section: "Operação", title: "Central de Incidentes" };
   if (pathname === "/sla-alerts") return { section: "Operação", title: "Alertas de SLA" };
   if (pathname === "/dashboard") return { section: "Operação", title: "Dashboard" };
   if (pathname.startsWith("/teams/")) return { section: "Administração", title: "Detalhes da equipe" };

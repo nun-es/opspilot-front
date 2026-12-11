@@ -8,7 +8,7 @@ import { ticketCode } from "@/features/tickets/lib/ticket-utils";
 
 export function SimilarTickets({ ticketIds }: { ticketIds: string[] }) {
   const queries = useReferencedTickets(ticketIds);
-  if (!ticketIds.length) return <div className="rounded-xl border border-dashed bg-white/70 px-5 py-8 text-center"><BookOpenCheck className="mx-auto h-7 w-7 text-slate-300" /><p className="mt-3 text-sm font-semibold text-slate-600 dark:text-slate-300">Nenhuma referência semelhante utilizada</p><p className="mt-1 text-xs text-slate-400">A análise não encontrou tickets anteriores para consultar.</p></div>;
+  if (!ticketIds.length) return <div className="rounded-xl border border-dashed bg-muted/40 px-5 py-8 text-center"><BookOpenCheck className="mx-auto h-7 w-7 text-slate-300" /><p className="mt-3 text-sm font-semibold text-slate-600 dark:text-slate-300">Nenhuma referência semelhante utilizada</p><p className="mt-1 text-xs text-slate-400">A análise não encontrou tickets anteriores para consultar.</p></div>;
 
   return <div className="space-y-3">{queries.map((query, index) => {
     if (query.isLoading) return <Skeleton key={ticketIds[index]} className="h-28" />;

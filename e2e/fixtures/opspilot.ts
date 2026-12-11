@@ -50,17 +50,14 @@ export async function createAccount(request: APIRequestContext, suffix: string):
   expect(service.status(), await service.text()).toBe(201);
   const { id: serviceId } = await service.json() as { id: string };
 
-  const sla = await request.post("/api/v1/sla-policies", {
-    headers,
-    data: {
-      managedServiceId: serviceId,
-      name: `SLA alta ${suffix}`,
-      priority: "HIGH",
-      firstResponseMinutes: 60,
-      resolutionMinutes: 480,
-    },
-  });
-  expect(sla.status(), await sla.text()).toBe(201);
+  // The tickets flow creates a HIGH ticket and raises it to CRITICAL; each priority needs its own SLA policy.
+  for (const [priority, label, firstResponseMinutes, resolutionMinutes] of [["HIGH", "alta", 60, 480], ["CRITICAL", "crítica", 15, 240]] as const) {
+    const sla = await request.post("/api/v1/sla-policies", {
+      headers,
+      data: { managedServiceId: serviceId, name: `SLA ${label} ${suffix}`, priority, firstResponseMinutes, resolutionMinutes },
+    });
+    expect(sla.status(), await sla.text()).toBe(201);
+  }
 
   return { email, password, token, tenantId: created.organization.id, serviceId, serviceName };
 }

@@ -37,7 +37,7 @@ test("cria, lista, filtra, pagina, atualiza, comenta e resolve um ticket", async
   await page.getByRole("button", { name: "Resolver ticket" }).click();
   await page.getByLabel("Descrição da solução").fill("Reprocessamento concluído e transação confirmada.");
   await page.getByRole("button", { name: "Confirmar resolução" }).click();
-  await expect(page.getByText("Ticket resolvido")).toBeVisible();
+  await expect(page.getByText("Ticket resolvido", { exact: true })).toBeVisible();
   await expect(page.getByText("Reprocessamento concluído e transação confirmada.")).toBeVisible();
 
   await page.goto("/tickets");
@@ -48,7 +48,7 @@ test("cria, lista, filtra, pagina, atualiza, comenta e resolve um ticket", async
   await page.getByLabel("Buscar tickets").fill(title);
   await expect(page.getByRole("link", { name: new RegExp(title) }).first()).toBeVisible();
   await page.getByLabel("Filtrar por prioridade").selectOption("CRITICAL");
-  await expect(page.getByText(title)).toBeVisible();
+  await expect(page.getByRole("link", { name: new RegExp(title) }).first()).toBeVisible();
   await page.getByLabel("Filtrar por status").selectOption("RESOLVED");
-  await expect(page.getByText(title)).toBeVisible();
+  await expect(page.getByRole("link", { name: new RegExp(title) }).first()).toBeVisible();
 });
